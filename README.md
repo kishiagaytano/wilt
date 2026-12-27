@@ -4,7 +4,9 @@
 
 A page can rank well and still lose clicks. Wilt scores every page against the click rate actually observed for pages at its search position, then ranks the shortfalls. The output is a review queue with reason codes: which pages a content editor should open first when rewriting titles and meta descriptions, given they can review a few dozen per sprint. It is decision-support. It orders scarce attention, it does not decide anything, and it makes no claim that editing a page causes clicks to return.
 
-Built on an anonymized slice of real search-performance data from the FlyRank ML internship. Work in progress; see [Current status](#current-status).
+**Read the paper:** [kishiagaytano.github.io/wilt](https://kishiagaytano.github.io/wilt/)
+
+Built on real, pseudonymized search-performance data from the FlyRank ML internship.
 
 ---
 
@@ -96,7 +98,7 @@ This replaces the metric framed in ML-03, which counted flagged pages moving bac
 
 ## Current status
 
-**ML-02 to ML-04 and ML-07 to ML-10 are complete. The paper (ML-11) is next.**
+**ML-02 to ML-04 and ML-07 to ML-12 are complete.**
 
 Done:
 
@@ -107,14 +109,9 @@ Done:
 - **ML-08, model.** Four models tested on a later month and unseen clients. The chosen one ties the rule: its top 50 hold 5.36% of next-month missed clicks, against 5.22%. The rule stays the recommendation. [`w05`](work/notebooks/w05_model.ipynb)
 - **ML-09, validation.** Over six months the rule's top 50 held 3.61% of next-month missed clicks on average, against 2.96% for a flat CTR cutoff. It was also ahead in the sealed June test, but two unusual pages distorted that result and the lead could be chance. [`w06`](work/notebooks/w06_validation_audit.ipynb)
 - **ML-10, action playbook.** A monthly 50-page worklist with reason codes, human checks and stop signs. [`w07`](work/notebooks/w07_action_playbook.ipynb)
+- **ML-11 and ML-12, capstone and paper.** The [paper](https://kishiagaytano.github.io/wilt/), the [notebook behind it](work/notebooks/capstone.ipynb) and the [written report](work/capstone_report.md). The demo outline, social post and employer summary close the notebook.
 - **Exploratory work on the starter slice.** The position→CTR curve and the estimator bias, the click-count noise profile, the structural missingness of keyword data by content type, and the five-split instability result. [`notebooks/01`](notebooks/01_first_look_and_discovery.ipynb), [`notebooks/02`](notebooks/02_your_first_readable_model.ipynb)
 - **Reference pipeline run end to end** for comparison, unmodified.
-
-In progress and not started:
-
-| Step | Status |
-|---|---|
-| ML-11, capstone write-up and paper | Next |
 
 ---
 
