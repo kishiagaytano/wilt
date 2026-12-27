@@ -1,0 +1,30 @@
+{
+  "feature_month": "2026-03",
+  "look_back_month": "2026-04",
+  "pages": 45054,
+  "clients": 32,
+  "base_rate_below_next_%": 68.6,
+  "k": 50,
+  "orderings": {
+    "this rule": {
+      "precision@50_%": 100.0,
+      "share_of_april_missed_clicks_%": 3.27
+    },
+    "impressions only": {
+      "precision@50_%": 72.0,
+      "share_of_april_missed_clicks_%": 3.0
+    },
+    "CTR under 0.5% at positions 1-20, by impressions": {
+      "precision@50_%": 94.0,
+      "share_of_april_missed_clicks_%": 3.51
+    },
+    "random 50 (average of 500 draws)": {
+      "precision@50_%": 68.62,
+      "share_of_april_missed_clicks_%": 0.11
+    },
+    "best possible 50": {
+      "precision@50_%": 100.0,
+      "share_of_april_missed_clicks_%": 5.98
+    }
+  }
+}
