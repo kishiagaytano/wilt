@@ -1,0 +1,49 @@
+{
+  "feature_month": "2026-05",
+  "outcome_month": "2026-06",
+  "k": 50,
+  "pages": 41349,
+  "clients": 42,
+  "base_rate_%": 56.2,
+  "results": {
+    "ML-07 rule": {
+      "share_%": 23.28,
+      "precision_%": 100.0,
+      "clients": 9.0
+    },
+    "flat CTR cutoff": {
+      "share_%": 18.89,
+      "precision_%": 98.0,
+      "clients": 8.0
+    },
+    "impressions only": {
+      "share_%": 27.47,
+      "precision_%": 92.0,
+      "clients": 11.0
+    },
+    "ML-08 model": {
+      "share_%": 23.3,
+      "precision_%": 100.0,
+      "clients": 10.0
+    },
+    "ML-07 rule, at most 10 per client": {
+      "share_%": 23.49,
+      "precision_%": 100.0,
+      "clients": 10.0
+    },
+    "best possible": {
+      "share_%": 43.52
+    }
+  },
+  "gap_95_interval_points": {
+    "rule minus flat": [
+      -0.24,
+      9.1
+    ],
+    "model minus rule": [
+      -2.25,
+      0.9
+    ]
+  },
+  "rule_held_up": true
+}

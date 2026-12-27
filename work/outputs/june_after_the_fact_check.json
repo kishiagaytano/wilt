@@ -1,0 +1,37 @@
+{
+  "note": "Not sealed. Run after seeing the June result, with pages above a 10% click rate left out of June's expected rates.",
+  "base_rate_%": 55.9,
+  "pages_left_out_of_rates": 2,
+  "results": {
+    "ML-07 rule": {
+      "share_%": 6.92,
+      "precision_%": 100.0,
+      "clients": 9.0
+    },
+    "flat CTR cutoff": {
+      "share_%": 6.71,
+      "precision_%": 98.0,
+      "clients": 8.0
+    },
+    "impressions only": {
+      "share_%": 5.8,
+      "precision_%": 88.0,
+      "clients": 11.0
+    },
+    "ML-08 model": {
+      "share_%": 6.96,
+      "precision_%": 100.0,
+      "clients": 10.0
+    },
+    "ML-07 rule, at most 10 per client": {
+      "share_%": 6.82,
+      "precision_%": 100.0,
+      "clients": 10.0
+    },
+    "best possible": {
+      "share_%": 9.78,
+      "precision_%": null,
+      "clients": null
+    }
+  }
+}
