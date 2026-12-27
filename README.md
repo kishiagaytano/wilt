@@ -27,7 +27,7 @@ That 7% is the most provisional number here, and worth naming as such. `avg_posi
 
 ## Data
 
-**In use today: the anonymized starter slice** (`data/raw/content_refresh_anonymized.csv`):
+**For exploration and framing (ML-01 to ML-03): the anonymized starter slice** (`data/raw/content_refresh_anonymized.csv`):
 
 | Property | Value |
 |---|---|
@@ -38,14 +38,14 @@ That 7% is the most provisional number here, and worth naming as such. `avg_posi
 
 It contains observed search and engagement measurements, content metadata, and transparent derived buckets. It contains no client names, domains, URLs, page titles, keywords, or raw queries. Identifiers are pseudonyms used for grouping and splitting only, never as features. FlyRank's own product decision flags and scores are deliberately absent from the release, so nothing here can learn the product's existing answer.
 
-**Not yet used: the warehouse release** (`FlyRank/internship-warehouse`, gated). ~79M daily rows across `dim_clients`, `dim_content`, `fact_content_daily_performance`, and `fact_content_query_90d`, covering **2025-01-27 → 2026-06-30**. Four things it provides that the starter slice cannot:
+**From ML-04 onward: the warehouse release** (`FlyRank/internship-warehouse`, gated). ~79M daily rows across `dim_clients`, `dim_content`, `fact_content_daily_performance`, and `fact_content_query_90d`, covering **2025-01-27 → 2026-06-30**. Four things it provides that the starter slice cannot:
 
 - **Daily position**, instead of a 90-day mean, so expected CTR can be conditioned on the position a page actually held when the impressions were served.
 - **Query mix** from `fact_content_query_90d`: how many distinct queries a page earns impressions across, and how concentrated they are. A page ranking for forty queries has a blended position by construction, and its expectation should account for that.
 - **Forward windows**, which make the validation metric below computable at all.
 - **More clients** for grouped validation, roughly 70 with usable history against 32 here.
 
-*In progress. No warehouse data has been read yet.*
+*Read so far: March 2026, for the data contract in [`w03`](work/notebooks/w03_data_contract.ipynb). That month holds 9,841,378 page-days from 55 clients. After a 1,000-impression floor and removing deleted pages, 45,054 pages from 32 clients remain. June 2026 stays sealed as the final test month.*
 
 Absolute CTR levels differ between the two. Aggregate CTR on the starter slice runs around 0.31%, while [`docs/data-dictionary.md`](docs/data-dictionary.md) cites ≈2.78% for positions 1–3 at warehouse scale. Every claim below relies on the *shape* of the position→CTR relationship, not its level. Level claims get re-derived on the warehouse before they are published.
 
@@ -74,15 +74,17 @@ Designed from the framing in [`w01`](work/notebooks/w01_research_question.ipynb)
 
 On this slice the divergence is stark enough to flip the ordering: mean-of-ratios puts the top-3 stratum *below* page-1, which is not credible. Impression-weighting restores the expected top-to-bottom shape. That specific inversion depends on stratum composition and may not reproduce at warehouse scale, but the divergence itself will, because it is arithmetic. Adjacent middle strata sit within 0.004pp of each other at some floors, so the fine-grained ordering is not stable either way. The gross shape is what I rely on. *Measured; see `w01`.*
 
-**Shrinkage.** A page with 1,000 impressions and zero clicks and a page with 50,000 impressions and zero clicks in the same stratum produce the same raw gap and must not receive the same score. Each estimate is shrunk toward its stratum rate in proportion to how thin its evidence is. *Designed, in progress (ML-07).*
+**Shrinkage.** A page with 1,000 impressions and zero clicks and a page with 50,000 impressions and zero clicks in the same stratum produce the same raw gap and must not receive the same score. Each estimate is shrunk toward its stratum rate in proportion to how thin its evidence is. *Designed, built in ML-07.*
 
 **Validation: client-grouped holdout, not a random split.** Pages from one client share templates, topics, and site-wide characteristics. A random row split lets the same client appear in train and test, so a model can score well by recognising the client rather than by generalising. Whole clients are held out instead, which asks the question that matters: does this work on a client never seen before?
 
 The size of that effect is measured rather than assumed. In [`notebooks/02`](notebooks/02_your_first_readable_model.ipynb) I re-ran a top-50 comparison across five client-holdout splits. The same method swung **0.44–0.68** depending only on which clients landed in the holdout, a wider spread than the gap between the two methods being compared. That experiment used the starter pipeline's declining-page label rather than this lane's target, so it is evidence about how much client composition moves a top-K result on this data, not a result about my own method. It is enough to establish that single-split numbers here are not measurements. Everything gets reported as a range across repeated grouped splits.
 
-**Leakage checks.** *Designed, in progress (ML-04, ML-05).* The list to verify: target components excluded from features; feature window never overlapping the target window; no rebuilt product flag entering as a feature; no derived field secretly encoding the target. The warehouse adds one specific trap. `fact_content_query_90d` covers a window that overlaps recent months, so for a label defined on the final month only the `*_prev30` columns are safe.
+**Leakage checks.** *Contract and deliberate-leak test done in [`w03`](work/notebooks/w03_data_contract.ipynb); full audit in ML-09.* The list to verify: target components excluded from features; feature window never overlapping the target window; no rebuilt product flag entering as a feature; no derived field secretly encoding the target. The warehouse adds one specific trap. `fact_content_query_90d` covers a window that overlaps recent months, so for a label defined on the final month only the `*_prev30` columns are safe.
 
-**Metric.** Precision@50 against a *forward-observed* outcome: of the top 50 pages flagged, how many show their click rate moving toward their stratum's expected rate over the following 30 days. K=50 because that is roughly a sprint of editor capacity. Two checks support it: top-50 overlap across splits, since an unstable queue is not actionable, and a hand review of the top 20. *Requires warehouse access, in progress (ML-09).*
+**Metric.** The queue is judged on what happens in the *next* month: what share of next-month missed clicks (expected clicks at that month's position, minus actual clicks) do the top 50 pages capture. Precision@50, the share of those 50 still below expectation, is reported beside its base rate. K=50 because that is roughly a sprint of editor capacity.
+
+This replaces the metric framed in ML-03, which counted flagged pages moving back *toward* the expected rate. Pages picked for being extreme tend to drift back anyway, so that metric could reward a poor queue. Two checks support the new one: top-50 overlap across splits, and a hand review of the top of the list. *Designed, not yet measured.*
 
 ### Results
 
@@ -94,12 +96,13 @@ The size of that effect is measured rather than assumed. In [`notebooks/02`](not
 
 ## Current status
 
-**Week 3. ML-04 (data contract) is next.**
+**ML-02 to ML-04 are complete. ML-07 (baseline) is next.**
 
 Done:
 
 - **ML-02, research question and lane.** Lane chosen against measured evidence rather than descriptions, with three rejected alternatives and the numbers behind each. [`w01`](work/notebooks/w01_research_question.ipynb)
 - **ML-03, task framing.** Task type, target definition, success metric, unit of analysis, and why a fixed rule fails here. [`w02`](work/notebooks/w02_ml_task_framing.ipynb)
+- **ML-04, data contract.** Grain, row counts and availability checked on March 2026 warehouse data, five features defined, and a deliberate leak shown and removed. [`w03`](work/notebooks/w03_data_contract.ipynb)
 - **Exploratory work on the starter slice.** The position→CTR curve and the estimator bias, the click-count noise profile, the structural missingness of keyword data by content type, and the five-split instability result. [`notebooks/01`](notebooks/01_first_look_and_discovery.ipynb), [`notebooks/02`](notebooks/02_your_first_readable_model.ipynb)
 - **Reference pipeline run end to end** for comparison, unmodified.
 
@@ -107,15 +110,11 @@ In progress and not started:
 
 | Step | Status |
 |---|---|
-| ML-04, data contract with the volume floor decided and defended | Next |
-| ML-05, leakage audit | Not started |
-| ML-06, signal audit | Not started |
-| ML-07, expected-CTR baseline and shrinkage | Not started |
+| ML-07, signal checks, expected-CTR baseline and shrinkage | Next |
 | ML-08, model | Not started |
 | ML-09, validation and forward-window check | Not started |
 | ML-10, action playbook and reason codes | Not started |
 | ML-11, capstone write-up and paper | Not started |
-| Warehouse access and the ~79M-row workflow | Not started |
 
 ---
 
@@ -123,7 +122,7 @@ In progress and not started:
 
 | Path | What it is |
 |---|---|
-| `work/notebooks/` | My assignment notebooks. `w01`, `w02` complete; the rest are skeletons. |
+| `work/notebooks/` | My assignment notebooks. `w01`, `w02`, `w03` complete; the rest are skeletons. |
 | `notebooks/01`, `notebooks/02` | Guided starter notebooks, run top to bottom, with my own experiments in the open cells. |
 | `notebooks/03` | The DuckDB and Hugging Face workflow for the full release. Not yet run. |
 | `scripts/01–05`, `run_all.py` | The reference pipeline: prepare, baseline, train, evaluate, report. Unmodified, kept as the comparison point. |
