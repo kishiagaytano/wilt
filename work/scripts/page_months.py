@@ -1,0 +1,79 @@
+"""Shared pieces for ML-07 onward: page-month totals, position-expected CTR and the frozen baseline.
+
+One row = one page in one calendar month.
+"""
+import os
+
+import duckdb
+import numpy as np
+import pandas as pd
+
+REL = "hf://datasets/FlyRank/internship-warehouse"
+KEY = ["client_hash_id", "content_hash_id"]
+FLOOR = 1000   # a page needs this many impressions in the feature month to enter the queue
+K = 1000       # impressions' worth of weight given to the position's expected rate
+EDGES = [-np.inf, 2.5, 3.5, 5.5, 7.5, 10.5, 15.5, 20.5, 30.5, 50.5, np.inf]
+BANDS = ["1-2", "3", "4-5", "6-7", "8-10", "11-15", "16-20", "21-30", "31-50", "51+"]
+
+
+def connect():
+    from huggingface_hub import get_token   # env var, Colab Secret or `hf auth login`
+    token = get_token()
+    if not token:
+        raise RuntimeError("Sign in with `hf auth login`, or set HF_TOKEN as an environment variable or Colab Secret.")
+    con = duckdb.connect()
+    con.execute("SET enable_progress_bar = false")
+    con.execute(f"CREATE OR REPLACE SECRET hf (TYPE huggingface, TOKEN '{token}')")
+    return con
+
+
+def load_month(month, cache, rel=REL, con=None):
+    """Totals per page for one month (YYYY-MM). Scans the release once, then reads the local cache."""
+    path = os.path.join(cache, f"page_month_{month}.parquet").replace("\\", "/")
+    if not os.path.exists(path):
+        con = con or connect()
+        con.execute(f"""
+            COPY (
+                WITH m AS (
+                    SELECT client_hash_id, content_hash_id,
+                           SUM(gsc_impressions) AS impressions,
+                           SUM(gsc_clicks)      AS clicks,
+                           -- sum_position counts from zero, so the average position needs + 1
+                           1 + SUM(gsc_sum_position) / SUM(gsc_impressions)   AS position,
+                           COUNT(*) FILTER (WHERE gsc_impressions > 0)        AS days,
+                           MAX(gsc_impressions) / SUM(gsc_impressions)        AS peak_day_share
+                    FROM read_parquet('{rel}/fact_content_daily_performance/month={month}/*.parquet')
+                    WHERE gsc_data_available IS TRUE
+                    GROUP BY 1, 2
+                    HAVING SUM(gsc_impressions) > 0
+                )
+                SELECT m.*, d.content_type, d.content_created_date
+                FROM m JOIN read_parquet('{rel}/dim_content.parquet') d USING (client_hash_id, content_hash_id)
+                WHERE d.is_deleted IS NOT TRUE
+                ORDER BY 1, 2
+            ) TO '{path}' (FORMAT parquet)""")
+    return duckdb.connect().sql(f"SELECT * FROM '{path}'").df()
+
+
+def band(position):
+    return pd.cut(position, EDGES, labels=BANDS)
+
+
+def expected_table(pages):
+    """Clicks divided by impressions, pooled over every page in a position band."""
+    g = pages.groupby(band(pages["position"]), observed=False)[["clicks", "impressions"]].sum()
+    return g["clicks"] / g["impressions"].replace(0, np.nan)
+
+
+def expected_ctr(pages, table):
+    return band(pages["position"]).map(table).astype(float)
+
+
+def baseline_score(pages, table):
+    """The frozen ML-07 rule: missed clicks against the page's position, discounted when evidence is thin."""
+    p = pages.copy()
+    p["expected_ctr"] = expected_ctr(p, table)
+    p["ctr"] = p["clicks"] / p["impressions"]
+    p["shrunk_ctr"] = (p["clicks"] + K * p["expected_ctr"]) / (p["impressions"] + K)
+    p["score"] = p["impressions"] * (p["expected_ctr"] - p["shrunk_ctr"])
+    return p
