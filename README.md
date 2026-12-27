@@ -96,7 +96,7 @@ This replaces the metric framed in ML-03, which counted flagged pages moving bac
 
 ## Current status
 
-**ML-02 to ML-04 and ML-07 to ML-09 are complete. ML-10 (action playbook) is next.**
+**ML-02 to ML-04 and ML-07 to ML-10 are complete. The paper (ML-11) is next.**
 
 Done:
 
@@ -106,6 +106,7 @@ Done:
 - **ML-07, baseline.** A readable rule ranks pages by clicks missed for their position. All of its March top 50 were still below expectation in April, against a 68.6% base rate. [`w04`](work/notebooks/w04_baseline_score.ipynb)
 - **ML-08, model.** Four models tested on a later month and unseen clients. The chosen one ties the rule: its top 50 hold 5.36% of next-month missed clicks, against 5.22%. The rule stays the recommendation. [`w05`](work/notebooks/w05_model.ipynb)
 - **ML-09, validation.** Over six months the rule's top 50 held 3.61% of next-month missed clicks on average, against 2.96% for a flat CTR cutoff. It was also ahead in the sealed June test, but two unusual pages distorted that result and the lead could be chance. [`w06`](work/notebooks/w06_validation_audit.ipynb)
+- **ML-10, action playbook.** A monthly 50-page worklist with reason codes, human checks and stop signs. [`w07`](work/notebooks/w07_action_playbook.ipynb)
 - **Exploratory work on the starter slice.** The position→CTR curve and the estimator bias, the click-count noise profile, the structural missingness of keyword data by content type, and the five-split instability result. [`notebooks/01`](notebooks/01_first_look_and_discovery.ipynb), [`notebooks/02`](notebooks/02_your_first_readable_model.ipynb)
 - **Reference pipeline run end to end** for comparison, unmodified.
 
@@ -113,8 +114,7 @@ In progress and not started:
 
 | Step | Status |
 |---|---|
-| ML-10, action playbook and reason codes | Next |
-| ML-11, capstone write-up and paper | Not started |
+| ML-11, capstone write-up and paper | Next |
 
 ---
 
@@ -122,7 +122,7 @@ In progress and not started:
 
 | Path | What it is |
 |---|---|
-| `work/notebooks/` | My assignment notebooks. `w01` to `w03`, `w04_baseline_score`, `w05_model` and `w06` complete; the rest are skeletons. |
+| `work/notebooks/` | My assignment notebooks. `w01` to `w03`, `w04_baseline_score` and `w05` to `w07` complete; the rest are skeletons. |
 | `notebooks/01`, `notebooks/02` | Guided starter notebooks, run top to bottom, with my own experiments in the open cells. |
 | `notebooks/03` | The DuckDB and Hugging Face workflow for the full release. Not yet run. |
 | `scripts/01–05`, `run_all.py` | The reference pipeline: prepare, baseline, train, evaluate, report. Unmodified, kept as the comparison point. |
