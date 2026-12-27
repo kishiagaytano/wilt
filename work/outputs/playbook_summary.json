@@ -1,0 +1,71 @@
+{
+  "queue_month": "2026-06",
+  "pages": 50,
+  "clients": 9,
+  "estimated_missed_clicks": 21300,
+  "reason_codes": {
+    "steady_shortfall": 35,
+    "almost_no_clicks": 6,
+    "new_page": 6,
+    "one_day_spike": 3
+  },
+  "past_picks_by_reason": {
+    "almost_no_clicks": {
+      "picks": 71,
+      "still_below_pct": 97,
+      "median_kept_pct": 58
+    },
+    "deep_position": {
+      "picks": 18,
+      "still_below_pct": 100,
+      "median_kept_pct": 95
+    },
+    "new_page": {
+      "picks": 43,
+      "still_below_pct": 100,
+      "median_kept_pct": 106
+    },
+    "one_day_spike": {
+      "picks": 26,
+      "still_below_pct": 92,
+      "median_kept_pct": 4
+    },
+    "steady_shortfall": {
+      "picks": 442,
+      "still_below_pct": 97,
+      "median_kept_pct": 73
+    }
+  },
+  "share_by_month_%": {
+    "2025-11": {
+      "rule": 3.28,
+      "cutoff": 1.88,
+      "best": 4.91
+    },
+    "2025-12": {
+      "rule": 3.35,
+      "cutoff": 2.26,
+      "best": 6.9
+    },
+    "2026-01": {
+      "rule": 3.47,
+      "cutoff": 2.3,
+      "best": 5.93
+    },
+    "2026-02": {
+      "rule": 3.08,
+      "cutoff": 2.77,
+      "best": 5.15
+    },
+    "2026-03": {
+      "rule": 3.27,
+      "cutoff": 3.51,
+      "best": 5.98
+    },
+    "2026-04": {
+      "rule": 5.22,
+      "cutoff": 5.02,
+      "best": 8.62
+    }
+  }
+}

@@ -166,3 +166,35 @@ def evaluate(pages, picked):
     return {"share_%": 100 * pages.loc[picked, "missed_next"].sum() / pages["missed_next"].sum(),
             "precision_%": 100 * pages.loc[picked, "below_next"].mean(),
             "clients": int(pages.loc[picked, "client_hash_id"].nunique())}
+
+
+ODD_CTR = 0.10   # pages above this click rate are left out of the expected rates (added after the June test)
+ACTIONS = {
+    "steady_shortfall": "review_title_and_snippet",
+    "almost_no_clicks": "check_search_results_page_first",
+    "deep_position": "review_content_and_ranking_first",
+    "new_page": "review_title_and_snippet",
+    "one_day_spike": "wait_one_more_month",
+}
+
+
+def reason_codes(pages):
+    """Why a page is in the queue, in the order an editor should rule things out. Does not change the ranking."""
+    ratio = pages["ctr"] / pages["expected_ctr"]
+    codes = np.select([pages["peak_day_share"] >= 0.25, pages["age_days"] < 60, ratio < 0.10, pages["position"] > 20],
+                      ["one_day_spike", "new_page", "almost_no_clicks", "deep_position"], "steady_shortfall")
+    return pd.Series(codes, index=pages.index)
+
+
+def working_queue(month_pages, month, k=50, per_client=10):
+    """The queue an editor would get for one month: the ML-07 rule, checked rates, a client limit and reason codes."""
+    pages = month_pages[month_pages["impressions"] >= FLOOR]
+    normal = pages[pages["clicks"] / pages["impressions"] <= ODD_CTR]
+    q = baseline_score(pages, expected_table(normal))
+    created = pd.to_datetime(q["content_created_date"]).dt.tz_localize(None)
+    q["age_days"] = (pd.Timestamp(f"{month}-01") + pd.offsets.MonthEnd(0) - created).dt.days
+    q = q.loc[pick_top(q, q["score"], k, per_client)].copy()
+    q["reason_code"] = reason_codes(q)
+    q["action"] = q["reason_code"].map(ACTIONS)
+    q.insert(0, "rank", range(1, len(q) + 1))
+    return q
