@@ -70,7 +70,7 @@ def lines(rows, width, cls):
     months = list(rows); span = width - left - right
     x = lambda i: left + 14 + (span - 28) * i / (len(months) - 1)
     y = lambda v: base - v / 9 * (base - top)
-    series = (("best_share", "best", "Best possible 50"), ("rule_share", "rule", "The rule"), ("cutoff_share", "cutoff", "Flat cutoff"))
+    series = (("best_share", "best", "Best possible 50"), ("rule_share", "rule", "The rule"), ("cutoff_share", "cutoff", "Simple cutoff"))
     out = [f'<svg class="{cls}" viewBox="0 0 {width} {H}" role="img" aria-label="Share of next month\'s missed clicks held by each top 50, by month">']
     for g in (0, 2, 4, 6, 8):
         out.append(f'<line class="grid" x1="{left}" x2="{width - right}" y1="{y(g):.1f}" y2="{y(g):.1f}"/><text x="{left - 8}" y="{y(g) + 4:.1f}" text-anchor="end">{g}%</text>')
@@ -110,6 +110,16 @@ def bars(data, width, cls):
     return "".join(out) + "</svg>"
 
 
+def hbars(rows, peak):
+    """Bars drawn in HTML so they can grow and change. Each row: name, style, value, optional second value."""
+    out = []
+    for name, kind, *vals in rows:
+        second = f' data-b="{vals[1]:.2f}"' if len(vals) > 1 else ""
+        out.append(f'<div class="hb k-{kind}" data-a="{vals[0]:.2f}"{second} data-peak="{peak}"><span class="n">{name}</span>'
+                   f'<span class="track"><i style="--v:{vals[0] / peak:.4f}"></i><b>{vals[0]:.2f}%</b></span></div>')
+    return f'<div class="hbars">{"".join(out)}</div>'
+
+
 def both(draw, data, wide, narrow, short=None):
     return draw(data, wide, "wide") + draw(short or data, narrow, "narrow")
 
@@ -126,28 +136,38 @@ def details(inner):
 
 t, months, avg = model["test"], fig["by_month"], fig["average"]
 chosen = model["chosen_model"]
+one = fig["hero"][0]
 flags = fig["flat_filter_flags_%"].values()
 values = {
     "STEMS": both(stems, fig["hero"], 1000, 350, fig["hero"][:5]),
-    "STEMS_TABLE": details(table(["Average position", "Impressions", "Expected clicks", "Actual clicks"],
-                                 [[r["position"], f'{r["impressions"]:,}', f'{r["expected"]:,}', f'{r["clicks"]:,}'] for r in fig["hero"]])),
     "RATES": both(columns, fig["expected_rate_%"], 700, 340),
     "RATES_TABLE": details(table(["Position", "Clicks per 100 impressions"], [[k, f"{v:.3f}"] for k, v in fig["expected_rate_%"].items()])),
     "MONTHS": both(lines, months, 700, 340),
-    "MONTHS_TABLE": details(table(["Month", "The rule", "Flat cutoff", "Best possible", "Rule still below", "Base rate"],
+    "MONTHS_TABLE": details(table(["Month", "The rule", "Simple cutoff", "Best possible", "Rule still below", "Base rate"],
                                   [[LABEL[m], f'{r["rule_share"]:.2f}%', f'{r["cutoff_share"]:.2f}%', f'{r["best_share"]:.2f}%', f'{r["rule_precision"]:.0f}%', f'{r["base_rate"]:.1f}%'] for m, r in months.items()])),
     "KEPT": both(bars, play["past_picks_by_reason"], 700, 340),
     "KEPT_TABLE": details(table(["Reason", "Past picks", "Still missed"], [[NAMES[k], r["picks"], f'{r["median_kept_pct"]}%'] for k, r in sorted(play["past_picks_by_reason"].items(), key=lambda kv: -kv[1]["median_kept_pct"])])),
     "MODEL_TABLE": table(["Top pages chosen by", "Share, top 50", "Still below, top 50", "Share, top 100"],
                          [[name, f'{t[k]["share@50_%"]:.2f}%', f'{t[k]["precision@50_%"]:.0f}%', f'{t[k]["share@100_%"]:.2f}%'] for name, k in (
                              ("The rule", "ML-07 baseline"), ("Logistic regression (chosen model)", chosen), ("Ridge regression", "ridge regression"),
-                             ("Random forest", "random forest"), ("Gradient boosting", "gradient boosting"), ("Flat cutoff", "flat CTR cutoff"), ("Best possible", "best possible"))], "The rule"),
+                             ("Random forest", "random forest"), ("Gradient boosting", "gradient boosting"), ("Simple cutoff", "flat CTR cutoff"), ("Best possible", "best possible"))], "The rule"),
     "JUNE_TABLE": table(["Top 50 chosen by", "Recorded result", "Checked afterwards"],
                         [[name, f'{june["results"][k]["share_%"]:.2f}%', f'{after["results"][k]["share_%"]:.2f}%'] for name, k in (
-                            ("The rule", "ML-07 rule"), ("Chosen model", "ML-08 model"), ("Flat cutoff", "flat CTR cutoff"),
+                            ("The rule", "ML-07 rule"), ("Chosen model", "ML-08 model"), ("Simple cutoff", "flat CTR cutoff"),
                             ("Impressions only", "impressions only"), ("Best possible", "best possible"))], "The rule"),
     "RULE_AVG": f'{avg["rule_share"]:.2f}%', "CUT_AVG": f'{avg["cutoff_share"]:.2f}%', "BEST_AVG": f'{avg["best_share"]:.2f}%',
-    "RULE_PREC": f'{avg["rule_precision"]:.0f}%', "CUT_PREC": f'{avg["cutoff_precision"]:.0f}%', "BASE": f'{avg["base_rate"]:.0f}%',
+    "RULE_N": f'{avg["rule_precision"]:.0f}', "CUT_N": f'{avg["cutoff_precision"]:.0f}', "BASE_N": f'{avg["base_rate"]:.0f}',
+    "ONE_IN": round(model["pages"] / 50), "TIMES": round(t["ML-07 baseline"]["share@50_%"] / (100 * 50 / model["pages"])),
+    "ONE_IMP": f'{one["impressions"]:,}', "ONE_EXP": one["expected"], "ONE_CLK": one["clicks"], "ONE_GAP": one["expected"] - one["clicks"],
+    "ONE_PER": round(1000 * one["expected"] / one["impressions"]),
+    "MODEL_BARS": hbars([("The rule", "rule", t["ML-07 baseline"]["share@50_%"]), ("Logistic regression", "ml", t[chosen]["share@50_%"]),
+                         ("Ridge regression", "ml", t["ridge regression"]["share@50_%"]), ("Random forest", "ml", t["random forest"]["share@50_%"]),
+                         ("Gradient boosting", "ml", t["gradient boosting"]["share@50_%"]), ("Simple cutoff", "cut", t["flat CTR cutoff"]["share@50_%"]),
+                         ("Best possible", "best", t["best possible"]["share@50_%"])], 9),
+    "JUNE_BARS": hbars([(name, kind, june["results"][k]["share_%"], after["results"][k]["share_%"]) for name, kind, k in (
+        ("The rule", "rule", "ML-07 rule"), ("Simple cutoff", "cut", "flat CTR cutoff"), ("Machine learning", "ml", "ML-08 model"),
+        ("Impressions only", "ml", "impressions only"), ("Best possible", "best", "best possible"))], 45),
+    "DATA": json.dumps({"hero": fig["hero"], "game": fig["game"], "codes": fig["queue"]["codes"]}),
     "M_RULE": f'{t["ML-07 baseline"]["share@50_%"]:.2f}%', "M_MODEL": f'{t[chosen]["share@50_%"]:.2f}%',
     "J_RULE": f'{june["results"]["ML-07 rule"]["share_%"]:.2f}%', "J_CUT": f'{june["results"]["flat CTR cutoff"]["share_%"]:.2f}%',
     "A_RULE": f'{after["results"]["ML-07 rule"]["share_%"]:.2f}%', "A_CUT": f'{after["results"]["flat CTR cutoff"]["share_%"]:.2f}%',
