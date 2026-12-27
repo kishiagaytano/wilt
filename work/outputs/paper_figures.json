@@ -1,0 +1,232 @@
+{
+  "hero_month": "2026-03",
+  "hero": [
+    {
+      "position": 3.5,
+      "impressions": 203497,
+      "clicks": 289,
+      "expected": 843
+    },
+    {
+      "position": 3.7,
+      "impressions": 134984,
+      "clicks": 1,
+      "expected": 505
+    },
+    {
+      "position": 4.2,
+      "impressions": 143019,
+      "clicks": 43,
+      "expected": 535
+    },
+    {
+      "position": 1.7,
+      "impressions": 212404,
+      "clicks": 24,
+      "expected": 462
+    },
+    {
+      "position": 4.4,
+      "impressions": 170808,
+      "clicks": 262,
+      "expected": 639
+    },
+    {
+      "position": 10.7,
+      "impressions": 107584,
+      "clicks": 15,
+      "expected": 388
+    },
+    {
+      "position": 6.9,
+      "impressions": 132593,
+      "clicks": 83,
+      "expected": 402
+    },
+    {
+      "position": 5.2,
+      "impressions": 117764,
+      "clicks": 163,
+      "expected": 441
+    },
+    {
+      "position": 3.4,
+      "impressions": 89229,
+      "clicks": 92,
+      "expected": 369
+    },
+    {
+      "position": 1.3,
+      "impressions": 124075,
+      "clicks": 1,
+      "expected": 270
+    }
+  ],
+  "expected_rate_%": {
+    "1-2": 0.217,
+    "3": 0.414,
+    "4-5": 0.374,
+    "6-7": 0.303,
+    "8-10": 0.288,
+    "11-15": 0.361,
+    "16-20": 0.314,
+    "21-30": 0.195,
+    "31-50": 0.092,
+    "51+": 0.033
+  },
+  "by_month": {
+    "2025-11": {
+      "rule_share": 3.28,
+      "rule_precision": 96.0,
+      "cutoff_share": 1.88,
+      "cutoff_precision": 56.0,
+      "impressions_share": 1.32,
+      "impressions_precision": 40.0,
+      "best_share": 4.91,
+      "base_rate": 62.68
+    },
+    "2025-12": {
+      "rule_share": 3.35,
+      "rule_precision": 96.0,
+      "cutoff_share": 2.26,
+      "cutoff_precision": 68.0,
+      "impressions_share": 1.34,
+      "impressions_precision": 34.0,
+      "best_share": 6.9,
+      "base_rate": 67.34
+    },
+    "2026-01": {
+      "rule_share": 3.47,
+      "rule_precision": 92.0,
+      "cutoff_share": 2.3,
+      "cutoff_precision": 64.0,
+      "impressions_share": 1.88,
+      "impressions_precision": 44.0,
+      "best_share": 5.93,
+      "base_rate": 64.89
+    },
+    "2026-02": {
+      "rule_share": 3.08,
+      "rule_precision": 88.0,
+      "cutoff_share": 2.77,
+      "cutoff_precision": 80.0,
+      "impressions_share": 2.04,
+      "impressions_precision": 54.0,
+      "best_share": 5.15,
+      "base_rate": 65.33
+    },
+    "2026-03": {
+      "rule_share": 3.27,
+      "rule_precision": 100.0,
+      "cutoff_share": 3.51,
+      "cutoff_precision": 94.0,
+      "impressions_share": 3.0,
+      "impressions_precision": 72.0,
+      "best_share": 5.98,
+      "base_rate": 68.62
+    },
+    "2026-04": {
+      "rule_share": 5.22,
+      "rule_precision": 98.0,
+      "cutoff_share": 5.02,
+      "cutoff_precision": 92.0,
+      "impressions_share": 4.53,
+      "impressions_precision": 78.0,
+      "best_share": 8.62,
+      "base_rate": 60.7
+    }
+  },
+  "average": {
+    "rule_share": 3.61,
+    "rule_precision": 95.0,
+    "cutoff_share": 2.96,
+    "cutoff_precision": 75.67,
+    "impressions_share": 2.35,
+    "impressions_precision": 53.67,
+    "best_share": 6.25,
+    "base_rate": 64.93
+  },
+  "flat_filter_flags_%": {
+    "2025-11": 71,
+    "2025-12": 75,
+    "2026-01": 77,
+    "2026-02": 71,
+    "2026-03": 65,
+    "2026-04": 63
+  },
+  "eligible": {
+    "2025-10": {
+      "pages with search data": 64826,
+      "eligible (1,000+ impressions)": 10415,
+      "eligible clients": 13
+    },
+    "2025-11": {
+      "pages with search data": 94926,
+      "eligible (1,000+ impressions)": 16129,
+      "eligible clients": 18
+    },
+    "2025-12": {
+      "pages with search data": 105676,
+      "eligible (1,000+ impressions)": 19851,
+      "eligible clients": 20
+    },
+    "2026-01": {
+      "pages with search data": 118410,
+      "eligible (1,000+ impressions)": 24499,
+      "eligible clients": 21
+    },
+    "2026-02": {
+      "pages with search data": 150587,
+      "eligible (1,000+ impressions)": 33286,
+      "eligible clients": 30
+    },
+    "2026-03": {
+      "pages with search data": 176576,
+      "eligible (1,000+ impressions)": 45054,
+      "eligible clients": 32
+    },
+    "2026-04": {
+      "pages with search data": 194663,
+      "eligible (1,000+ impressions)": 44312,
+      "eligible clients": 40
+    },
+    "2026-05": {
+      "pages with search data": 237505,
+      "eligible (1,000+ impressions)": 41349,
+      "eligible clients": 42
+    },
+    "2026-06": {
+      "pages with search data": 202386,
+      "eligible (1,000+ impressions)": 34622,
+      "eligible clients": 43
+    }
+  },
+  "pages_all_months": 69201,
+  "clients_all_months": 49,
+  "top50_kept_next_month": [
+    20,
+    9,
+    17,
+    17,
+    17
+  ],
+  "largest_two_clients": [
+    30,
+    31,
+    33,
+    37,
+    29,
+    27
+  ],
+  "queue": {
+    "pages": 50,
+    "clients": 9,
+    "codes": {
+      "steady_shortfall": 35,
+      "almost_no_clicks": 6,
+      "new_page": 6,
+      "one_day_spike": 3
+    },
+    "ready": 41
+  }
+}
