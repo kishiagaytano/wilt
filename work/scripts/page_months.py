@@ -125,3 +125,44 @@ def model_frame(before, now, after, month):
     p["below_next"] = (p["missed_next"] > 0).astype(int)
     p["month"] = month
     return p
+
+
+def logistic_score(train, test):
+    """The model chosen in ML-08: chance of staying below expectation, times this month's missed clicks."""
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.pipeline import make_pipeline
+    from sklearn.preprocessing import StandardScaler
+    m = make_pipeline(StandardScaler(), LogisticRegression(max_iter=500)).fit(train[FEATURES], train["below_next"])
+    return m.predict_proba(test[FEATURES])[:, 1] * test["score"].clip(lower=0)
+
+
+def unseen_client_score(train, test, seed=None):
+    """Score each page with a model that never saw its client. A seed shuffles the client groups."""
+    clients = np.array(sorted(test["client_hash_id"].unique()))
+    if seed is not None:
+        clients = np.random.default_rng(seed).permutation(clients)
+    out = pd.Series(np.nan, index=test.index)
+    for held in np.array_split(clients, 5):
+        fold = test[test["client_hash_id"].isin(held)]
+        out.loc[fold.index] = logistic_score(train[~train["client_hash_id"].isin(held)], fold)
+    return out
+
+
+def flat_cutoff_score(pages):
+    """The simple alternative: CTR under 0.5% at positions 1-20, ordered by impressions."""
+    return ((pages["position"] <= 20) & (pages["ctr"] < 0.005)) * pages["impressions"]
+
+
+def pick_top(pages, score, k=50, per_client=None):
+    """Index of the top k pages, with at most `per_client` pages from one client."""
+    order = score.sort_values(ascending=False, kind="stable").index
+    if per_client:
+        rank_in_client = pages.loc[order].groupby("client_hash_id").cumcount()
+        order = order[(rank_in_client < per_client).to_numpy()]
+    return order[:k]
+
+
+def evaluate(pages, picked):
+    return {"share_%": 100 * pages.loc[picked, "missed_next"].sum() / pages["missed_next"].sum(),
+            "precision_%": 100 * pages.loc[picked, "below_next"].mean(),
+            "clients": int(pages.loc[picked, "client_hash_id"].nunique())}
