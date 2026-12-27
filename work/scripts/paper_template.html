@@ -3,281 +3,301 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Which pages get fewer clicks than their search position predicts?</title>
-<meta name="description" content="A simple rule for choosing which web pages an editor should review first, tested on nine months of real search data. By Kishia Gaytano.">
+<title>Which web pages are missing out on clicks? By Kishia Gaytano</title>
+<meta name="description" content="Some web pages show up in search and still get few clicks. A simple, tested way to find them, explained for everyone. By Kishia Gaytano.">
 <meta name="author" content="Kishia Gaytano">
-<meta property="og:title" content="Which pages get fewer clicks than their search position predicts?">
-<meta property="og:description" content="A simple rule for choosing which web pages an editor should review first, tested on nine months of real search data.">
+<meta name="theme-color" content="#cfeaf4">
+<meta property="og:title" content="Which web pages are missing out on clicks?">
+<meta property="og:description" content="Each flower is a real web page. It wilts when people see it in search but do not click.">
 <meta property="og:type" content="article">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M9 31V12a6 6 0 0 1 12 0v5' fill='none' stroke='%230f7b5f' stroke-width='3'/%3E%3Cellipse cx='21' cy='22' rx='5' ry='7' fill='%238a4fd0'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M9 31V12a6 6 0 0 1 12 0v5' fill='none' stroke='%231a8a55' stroke-width='3'/%3E%3Cellipse cx='21' cy='22' rx='5' ry='7' fill='%23e2447a'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
-<style>
-:root {
-  color-scheme: light;
-  --ink: #1b2b25; --soft: #51635b; --line: #d5e0da; --field: #e3f0ea; --page: #ffffff;
-  --leaf: #0f7b5f; --petal: #8a4fd0; --dry: #d97a1e; --grey: #7b8983;
-  --head: "Bricolage Grotesque", "Trebuchet MS", sans-serif;
-  --body: "Literata", Georgia, serif;
-}
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 1.5rem; }
-body { margin: 0; background: var(--page); color: var(--ink); font: 400 1.0625rem/1.68 var(--body); -webkit-text-size-adjust: 100%; }
-a { color: var(--leaf); text-underline-offset: .18em; text-decoration-thickness: 1px; }
-a:hover { text-decoration-thickness: 2px; }
-:focus-visible { outline: 3px solid var(--petal); outline-offset: 3px; border-radius: 2px; }
-h1, h2, h3 { font-family: var(--head); line-height: 1.12; text-wrap: balance; }
-.skip { position: absolute; left: -999px; } .skip:focus { left: 1rem; top: 1rem; background: #fff; padding: .5rem 1rem; z-index: 5; }
-
-.hero { background: var(--field); border-bottom: 5px solid var(--leaf); }
-.hero-in { max-width: 1120px; margin: 0 auto; padding: clamp(2.5rem, 7vw, 5rem) clamp(1.15rem, 4vw, 2.5rem) 0; }
-h1 { font-size: clamp(2.15rem, 5.6vw, 4.1rem); font-weight: 700; letter-spacing: -.025em; margin: 0 0 1.1rem; max-width: 17ch; }
-.by { font-family: var(--head); color: var(--soft); margin: 0 0 clamp(1.5rem, 4vw, 2.75rem); }
-.by strong { color: var(--ink); font-weight: 600; }
-.by a { color: inherit; }
-.stems { display: block; width: 100%; height: auto; margin-bottom: -5px; overflow: visible; }
-.stem { fill: none; stroke: var(--leaf); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 1; animation: grow 1.1s cubic-bezier(.4, 0, .3, 1) backwards; animation-delay: calc(var(--i) * 60ms); }
-.flower { fill: var(--petal); } .flower .mid { fill: #7438bd; } .flower .cap { fill: var(--leaf); }
-.flower ellipse, .flower circle { animation: bloom .35s ease-out backwards; animation-delay: calc(var(--i) * 60ms + 950ms); }
-@keyframes grow { from { stroke-dashoffset: 1; } } @keyframes bloom { from { opacity: 0; } }
-.stems text { font-size: 15px; fill: var(--leaf); font-weight: 600; } .stems .got { fill: #6a35ad; }
-.hero-note { max-width: 1120px; margin: 0 auto; padding: 1rem clamp(1.15rem, 4vw, 2.5rem) 0; font-size: .97rem; line-height: 1.55; color: var(--soft); }
-.hero-note p { max-width: 74ch; margin: 0 0 .5rem; }
-.key { font-weight: 600; } .key.exp { color: var(--leaf); } .key.act { color: #6a35ad; }
-
-.layout { max-width: 1120px; margin: 0 auto; padding: 2.5rem clamp(1.15rem, 4vw, 2.5rem) 4rem; display: grid; grid-template-columns: 11.5rem minmax(0, 1fr); gap: 0 4rem; }
-nav { position: sticky; top: 1.75rem; align-self: start; font-family: var(--head); font-size: .95rem; line-height: 1.35; }
-nav ul { list-style: none; margin: 0; padding: 0; }
-nav a { display: block; padding: .36rem 0 .36rem .8rem; color: var(--soft); text-decoration: none; border-left: 3px solid var(--line); }
-nav a:hover { color: var(--ink); } nav a[aria-current] { color: var(--ink); font-weight: 600; border-left-color: var(--petal); }
-main { max-width: 46rem; min-width: 0; }
-main p, main li { max-width: 68ch; }
-section + section { margin-top: 3.75rem; }
-h2 { font-size: clamp(1.6rem, 3vw, 2.1rem); font-weight: 700; letter-spacing: -.015em; margin: 0 0 1rem; }
-h3 { font-size: 1.22rem; font-weight: 600; margin: 2.2rem 0 .5rem; }
-p { margin: 0 0 1.05rem; } ul, ol { padding-left: 1.25rem; margin: 0 0 1.15rem; } li { margin-bottom: .5rem; } li::marker { color: var(--leaf); }
-.abstract p { font-size: 1.2rem; line-height: 1.62; }
-figure { margin: 2rem 0 2.25rem; }
-figcaption { font-family: var(--head); font-weight: 600; font-size: 1.1rem; line-height: 1.35; margin-bottom: .9rem; }
-.take { margin: .8rem 0 0; font-size: .97rem; color: var(--soft); line-height: 1.55; }
-figure svg { display: block; width: 100%; height: auto; }
-svg text { font-family: var(--head); font-size: 13px; fill: var(--soft); } svg .strong { fill: var(--ink); font-weight: 600; }
-svg .grid { stroke: var(--line); stroke-width: 1; } svg .bar { fill: var(--leaf); }
-.line { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; } .dot { stroke: #fff; stroke-width: 2; }
-.line.rule { stroke: var(--leaf); } .dot.rule { fill: var(--leaf); } .line.cutoff { stroke: var(--dry); } .dot.cutoff { fill: var(--dry); }
-.line.best { stroke: var(--grey); stroke-dasharray: 6 5; stroke-width: 1.75; } .dot.best { fill: var(--grey); }
-.narrow { display: none !important; }
-.legend { display: flex; flex-wrap: wrap; gap: .3rem 1.3rem; font: 400 .95rem/1.4 var(--head); margin: 0 0 .75rem; padding: 0; list-style: none; }
-.legend li { display: flex; align-items: center; gap: .45rem; margin: 0; } .legend i { width: 1.4rem; border-top: 3px solid; } .legend .b { border-top-style: dashed; }
-g[data-tip]:hover .bar, g[data-tip]:focus .bar { fill: #0a5c47; }
-[data-tip] { outline-offset: -2px; }
-#tip { position: fixed; z-index: 9; pointer-events: none; max-width: 17rem; background: var(--ink); color: #fff; font: 400 .9rem/1.4 var(--head); padding: .5rem .7rem; border-radius: 6px; opacity: 0; transition: opacity .12s; } #tip.on { opacity: 1; }
-details { margin-top: .7rem; font-family: var(--head); font-size: .95rem; } summary { cursor: pointer; color: var(--leaf); width: fit-content; }
-.hero-note details { margin: .3rem 0 1.4rem; } .hero-note details table { max-width: 44rem; }
-.scroll { overflow-x: auto; margin: .8rem 0; }
-table { border-collapse: collapse; width: 100%; font: 400 .97rem/1.4 var(--head); font-variant-numeric: tabular-nums; }
-th, td { text-align: right; padding: .55rem .5rem .55rem 1rem; border-bottom: 1px solid var(--line); } th:first-child { text-align: left; padding-left: .5rem; }
-thead th { color: var(--soft); font-weight: 400; vertical-align: bottom; border-bottom: 2px solid var(--leaf); } tbody th { font-weight: 400; }
-.pick th, .pick td { background: var(--field); font-weight: 600; }
-.actions { list-style: none; padding: 0; margin: 1.5rem 0; } .actions li { display: grid; grid-template-columns: 3.4rem 1fr; gap: 0 1rem; padding: .95rem 0; border-top: 1px solid var(--line); margin: 0; max-width: none; }
-.actions b { font: 700 1.9rem/1 var(--head); color: var(--petal); text-align: right; } .actions strong { font-family: var(--head); font-weight: 600; } .actions span { display: block; }
-pre { background: var(--field); padding: 1rem 1.15rem; border-radius: 6px; overflow-x: auto; font-size: .88rem; line-height: 1.6; } code { font-family: ui-monospace, Consolas, monospace; font-size: .9em; }
-footer { background: var(--field); } footer p { max-width: 1120px; margin: 0 auto; padding: 1.5rem clamp(1.15rem, 4vw, 2.5rem); font-family: var(--head); font-size: .95rem; color: var(--soft); }
-@media (max-width: 860px) {
-  .layout { display: block; padding-top: 1.75rem; } nav { position: static; margin-bottom: 2.5rem; } nav ul { columns: 2; column-gap: 1.25rem; } nav a { break-inside: avoid; }
-}
-@media (max-width: 600px) {
-  .wide { display: none !important; } .narrow { display: block !important; } .abstract p { font-size: 1.1rem; }
-  figure svg text { font-size: 12.5px; } table { font-size: .92rem; } th, td { padding-left: .6rem; }
-}
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .stem, .flower ellipse, .flower circle { animation: none; } #tip { transition: none; } }
-@media print { nav, #tip, details:not([open]) { display: none; } .layout { display: block; } figure, table { break-inside: avoid; } .stem, .flower ellipse, .flower circle { animation: none; } }
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="garden.css">
+<noscript><style>.scene, .plot, .hundred, .step, .switch, .meadow { display: none !important; } .story, .bed { display: block; } .steps li { min-height: 0; margin-bottom: 1.5rem; } .last { padding-bottom: 5rem; }</style></noscript>
+<script type="importmap">{"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js"}}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js" integrity="sha384-3vCAhD+a3BOliP3QqjQINn6ZWiZxoqu0WFxX5ZQZgqekDZuSb1mJBrrLMmu94H8f" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js" integrity="sha384-H2WL1iy/jKQQ7MTHU2hskZKNHTYWWD/KgKE1vCNnaWY8An2ESTh23KN/fTp8XS3j" crossorigin="anonymous"></script>
+<script type="module" src="garden.js"></script>
 </head>
 <body>
 <a class="skip" href="#abstract">Skip to the paper</a>
-<header class="hero">
-  <div class="hero-in">
-    <h1>Which pages get fewer clicks than their search position predicts?</h1>
-    <p class="by"><strong>Kishia Gaytano</strong>, December 2026. FlyRank ML internship capstone. <a href="[[REPO]]">Code and notebooks</a></p>
-    [[STEMS]]
+
+<header class="hero" id="top">
+  <div class="stage">
+    <div class="wrap hero-text">
+      <h1>Which web pages are missing out on clicks?</h1>
+      <p class="lead">Some pages show up in search, yet few people click them. I tested a simple way to find them, so an editor knows where to look first.</p>
+      <p class="by">Published by: Kishia Gaytano, 2026.</p>
+    </div>
+    <div class="field" id="field" aria-hidden="true"></div>
+    <div class="flat">[[STEMS]]</div>
+  </div>
+  <div class="hero-bar">
+    <div class="wrap bar-in">
+      <div class="switch" role="group" aria-label="Show the flowers as" id="hero-switch">
+        <button type="button" data-open="1" aria-pressed="false">Clicks we expected</button>
+        <button type="button" data-open="0" aria-pressed="true">Clicks they got</button>
+      </div>
+      <p class="bar-text" id="flower-text" aria-live="polite"><span><strong>Each tall pink flower is a real web page.</strong> The taller it is, the more clicks we expected. The more it wilts, the more it missed.</span></p>
+      <div class="step"><button type="button" id="prev" aria-label="Previous flower">&#8592;</button><button type="button" id="next" aria-label="Next flower">&#8594;</button></div>
+    </div>
   </div>
 </header>
-<div class="hero-note">
-  <p>Each stem is one real web page in March 2026. It grows to the clicks <span class="key exp">expected</span> for the page's search position, then droops to the clicks it <span class="key act">actually got</span>. These are the pages with the largest gaps that month.</p>
-  [[STEMS_TABLE]]
-</div>
 
-<div class="layout">
-<nav aria-label="Sections"><ul>
-  <li><a href="#abstract">Abstract</a></li><li><a href="#problem">The problem</a></li><li><a href="#data">Data</a></li><li><a href="#method">Methodology</a></li><li><a href="#results">Results</a></li><li><a href="#limits">Limitations</a></li><li><a href="#recommendations">Recommendations</a></li><li><a href="#reproduce">Reproducibility</a></li><li><a href="#credit">Data credit</a></li>
-</ul></nav>
+<nav class="vine" aria-label="Sections">
+  <div class="wrap vine-in">
+    <a href="#abstract">Short version</a><a href="#problem">The problem</a><a href="#data">Data</a><a href="#method">Method</a><a href="#results">Results</a><a href="#limits">Limits</a><a href="#recommendations">What to do</a><a href="#reproduce">Reproduce</a><a href="#credit">Credit</a>
+  </div>
+  <div class="grow" aria-hidden="true"><i></i></div>
+</nav>
+
 <main>
 
-<section id="abstract" class="abstract">
-  <h2>Abstract</h2>
-  <p>An editor with thousands of web pages can review only a few dozen each month, so which should come first? I used nine months of search data from the FlyRank ML internship, covering [[PAGES]] pages from [[CLIENTS]] clients. A simple rule ranks pages by the clicks they miss compared with others at a similar search position, and I tested it against a flat click-rate cutoff and four machine learning models. Over six monthly tests, the rule's top 50 pages held an average of [[RULE_AVG]] of the next month's missed clicks, against [[CUT_AVG]] for the cutoff, and the best model only tied it. The result is a monthly worklist that helps an editor choose where to look, not proof that editing those pages will bring clicks back.</p>
+<section id="abstract" class="wrap">
+  <h2>Abstract: the short version</h2>
+  <div class="abs">
+    <p class="big">An editor with thousands of web pages can review only a few dozen each month, so <mark>which should come first?</mark> I used nine months of search data from the FlyRank ML internship, covering [[PAGES]] pages from [[CLIENTS]] clients. A simple rule ranks pages by the clicks they miss compared with others at a similar search position, and I tested it against a flat click-rate cutoff and four machine learning models. Over six monthly tests, the rule's top 50 pages held an average of [[RULE_AVG]] of the next month's missed clicks, against [[CUT_AVG]] for the cutoff, and <mark>the best model only tied it.</mark> The result is a monthly worklist that helps an editor choose where to look, <mark>not proof that editing those pages will bring clicks back.</mark></p>
+    <div class="key">
+      <h3>How to read the garden</h3>
+      <dl>
+        <div><dt><span data-icon="fresh"></span>A flower</dt><dd>One web page.</dd></div>
+        <div><dt><span data-icon="sun"></span>Sunlight</dt><dd>Times people saw the page in search results. The technical word is <em>impressions</em>.</dd></div>
+        <div><dt><span data-icon="wilt"></span>Wilting</dt><dd>Missed clicks: the page got fewer than similar pages usually get.</dd></div>
+        <div><dt><span data-icon="can"></span>The gardener</dt><dd>An editor, with time for about 50 pages a month.</dd></div>
+      </dl>
+    </div>
+  </div>
 </section>
 
-<section id="problem">
-  <h2>The problem</h2>
-  <p>A page can rank well in search and still get very few clicks. Its title may be vague, or the results page may answer the question before anyone clicks. An editor can fix the first kind, but has time to check only about 50 pages a month.</p>
-  <p>The obvious filter is to flag every page with a click rate under 0.5%. On this data, at positions 1 to 20, that flags [[FLAG_LO]] to [[FLAG_HI]] of the pages large enough to judge. That is most of the site and gives no order to work in.</p>
-  <p>It also ignores position. Pages far down the results earn fewer clicks however good their titles are. A fair list compares each page with others in a similar place.</p>
-  <figure>
-    <figcaption>Click rate depends on position, but not in a straight line</figcaption>
-    [[RATES]]
-    <p class="take">In March 2026, click rate peaked at position 3 and fell away past position 20. Positions 1 and 2 earned less than position 3, so "higher always earns more" is not true here.</p>
-    [[RATES_TABLE]]
-  </figure>
+<section id="problem" class="leaf">
+  <div class="wrap">
+    <h2>The problem: too many pages, too little time</h2>
+    <div class="two">
+      <p>A page can rank well in search and still get very few clicks. Its title may be vague, or the results page may answer the question before anyone clicks. An editor can fix the first kind, but only if they find it.</p>
+      <p>So try the editor's job. Here are six real pages from March 2026. <strong>You have time for three. Which would you open first?</strong></p>
+    </div>
+    <div class="game" id="game"><noscript><p>This exercise needs JavaScript. The answer: open the pages with the biggest gap between the clicks expected and the clicks received, not the ones with the fewest clicks.</p></noscript></div>
+    <div class="two after">
+      <div>
+        <h3>Why a simple filter does not help</h3>
+        <p>The obvious filter is to flag every page with a <button class="term" type="button" data-tip="Clicks divided by the times the page was seen. 5 clicks from 1,000 views is 0.5%.">click rate</button> under 0.5%. On this data, at positions 1 to 20, that flags <mark>[[FLAG_LO]] to [[FLAG_HI]] of the pages</mark> large enough to judge. That is most of the garden, with no order to work in.</p>
+        <p>It also ignores <button class="term" type="button" data-tip="Where the page usually appears in the list of search results. Position 1 is the top.">search position</button>. Pages far down the results earn fewer clicks however good their titles are. A fair list compares each page with others in a similar place.</p>
+      </div>
+      <figure>
+        <figcaption>Click rate changes with position, but not in a straight line</figcaption>
+        [[RATES]]
+        <p class="take">In March 2026, click rate peaked at position 3 and fell away past position 20. Positions 1 and 2 earned less than position 3.</p>
+        [[RATES_TABLE]]
+      </figure>
+    </div>
+  </div>
 </section>
 
-<section id="data">
-  <h2>Data</h2>
-  <p>The data comes from the FlyRank internship warehouse, a restricted release of about 79 million daily rows. I used two tables: daily search performance, and basic details about each page.</p>
-  <ul>
-    <li><strong>Months:</strong> October 2025 to June 2026. June was kept sealed for a final test.</li>
-    <li><strong>One row:</strong> one page in one calendar month.</li>
-    <li><strong>Left out:</strong> pages with under 1,000 impressions in the month, days without search data, and pages marked as deleted.</li>
-    <li><strong>Not used:</strong> the 90-day search query table, because its window overlaps the later months.</li>
-  </ul>
-  <p>An impression is one appearance in search results. No client names, page addresses or search queries appear in this paper. Client and page IDs are pseudonyms, used only to group and join rows.</p>
+<section id="data" class="wrap">
+  <h2>The data: nine months of real searches</h2>
+  <div class="two">
+    <div>
+      <p>The data comes from the FlyRank internship warehouse, a restricted release of about <strong>79 million daily rows</strong>. I used two tables: daily search performance, and basic details about each page.</p>
+      <p><mark>No client names, page addresses or search queries appear in this paper.</mark> Client and page IDs are pseudonyms, used only to group and join rows.</p>
+    </div>
+    <ul class="facts">
+      <li><strong>Months:</strong> October 2025 to June 2026. June was kept sealed for a final test.</li>
+      <li><strong>One row:</strong> one page in one calendar month.</li>
+      <li><strong>Left out:</strong> pages seen under 1,000 times in the month, days without search data, and pages marked as deleted.</li>
+      <li><strong>Not used:</strong> the 90-day search query table, because its window overlaps the later months.</li>
+    </ul>
+  </div>
 </section>
 
-<section id="method">
-  <h2>Methodology</h2>
-  <h3>The rule</h3>
-  <ol>
-    <li>Group pages into ten bands by average search position.</li>
-    <li>For each band, divide all clicks by all impressions. That is the expected click rate.</li>
-    <li>Multiply it by a page's impressions to get its expected clicks, then subtract the clicks it got.</li>
-    <li>Shrink the gap when a page has few impressions, because small numbers are noisy.</li>
-    <li>Put the 50 largest gaps at the top of the list.</li>
-  </ol>
-  <h3>What counts as a good list</h3>
-  <p>The outcome is measured in the <em>next</em> month: how many clicks a page misses then, counting zero for pages at or above expectation. The main score is the share of all those missed clicks held by the 50 listed pages. I also report how many of the 50 are still below expectation, next to the rate for all pages.</p>
-  <p>My first plan was to count pages whose click rate recovered. I dropped it before testing, because pages picked for being extreme tend to drift back anyway. That measure could have made a poor list look good.</p>
-  <h3>The models</h3>
-  <p>I trained logistic regression, ridge regression, a random forest and gradient boosting. Their 13 features cover impressions, clicks, position, the size of the gap, page age, traffic spikes, the month before, and how the client's other pages do.</p>
-  <h3>Keeping the test fair</h3>
-  <ul>
-    <li><strong>Later months:</strong> models learned only from months before the one they scored.</li>
-    <li><strong>Unseen clients:</strong> every page was scored by a model that had never seen its client.</li>
-    <li><strong>Leak check:</strong> no IDs, product flags or outcome columns were used as features. When I added the answer on purpose, the model's ability to separate pages (AUC) jumped from 0.797 to 0.999, so a leak would show.</li>
-    <li><strong>Sealed month:</strong> I committed the rules for June before reading any June data, and scored it once.</li>
-  </ul>
-  <p>The method assumes that pages at a similar position are a fair comparison, and that one month is long enough to judge a click rate. Both are simplifications.</p>
+<section id="method" class="deep">
+  <div class="wrap">
+    <h2>The method: how to spot a wilting page</h2>
+    <p class="intro">Follow one real page through the rule. You could do this on paper.</p>
+    <div class="story">
+      <div class="scene" id="scene" aria-hidden="true"></div>
+      <ol class="steps">
+        <li data-step="1"><h3>Count how often it was seen</h3><p>In March 2026, this page appeared in search results <mark>[[ONE_IMP]] times</mark>. That is a lot of sunlight.</p></li>
+        <li data-step="2"><h3>Look at its neighbours</h3><p>I sort pages into ten groups by search position. Pages in this one's group got about <mark>[[ONE_PER]] clicks for every 1,000 times</mark> they were seen.</p></li>
+        <li data-step="3"><h3>Work out what to expect</h3><p>At its neighbours' rate, this page should have had <mark>about [[ONE_EXP]] clicks</mark>.</p></li>
+        <li data-step="4"><h3>Compare with what happened</h3><p>It got [[ONE_CLK]]. That leaves <mark>about [[ONE_GAP]] missed clicks</mark>, the largest gap of any page that month. The 50 largest gaps make the list.</p></li>
+      </ol>
+    </div>
+    <div class="two fine">
+      <div>
+        <h3>One correction for small pages</h3>
+        <p>Small numbers are noisy, so the rule shrinks the gap when a page was seen only a few times.</p>
+        <h3>What counts as a good list</h3>
+        <p>I check the <em>next</em> month. The main score is the share of all missed clicks held by the 50 listed pages, counting zero for pages at or above expectation. I also count how many of the 50 are still below expectation.</p>
+        <p>My first plan was to count pages whose click rate recovered. I dropped it before testing, because pages picked for being extreme tend to drift back anyway. That measure could have made a poor list look good.</p>
+      </div>
+      <div>
+        <h3>The machine learning models</h3>
+        <p>I trained logistic regression, ridge regression, a random forest and gradient boosting. Their 13 <button class="term" type="button" data-tip="The facts about a page that a model is allowed to learn from.">features</button> cover impressions, clicks, position, the size of the gap, page age, traffic spikes, the month before, and how the client's other pages do.</p>
+        <h3>Keeping the test fair</h3>
+        <ul>
+          <li><strong>Later months:</strong> models learned only from months before the one they scored.</li>
+          <li><strong>Unseen clients:</strong> every page was scored by a model that had never seen its client.</li>
+          <li><strong>Leak check:</strong> no IDs, product flags or outcome columns were used. When I added the answer on purpose, the model's ability to separate pages (<button class="term" type="button" data-tip="A score for telling two groups apart. 0.5 is guessing and 1.0 is perfect.">AUC</button>) jumped from 0.797 to 0.999, so a leak would show.</li>
+          <li><strong>Sealed month:</strong> I committed the rules for June before reading any June data, and scored it once.</li>
+        </ul>
+        <p>The method assumes that pages at a similar position are a fair comparison, and that one month is long enough to judge a click rate. Both are simplifications.</p>
+      </div>
+    </div>
+  </div>
 </section>
 
 <section id="results">
-  <h2>Results</h2>
-  <h3>The rule beat the simple cutoff in five of six months</h3>
-  <p>The flat cutoff takes pages with a click rate under 0.5% at positions 1 to 20 and sorts them by impressions. On average, the rule's top 50 held [[RULE_AVG]] of the next month's missed clicks and the cutoff's held [[CUT_AVG]]. The best possible 50 held [[BEST_AVG]].</p>
-  <figure>
-    <figcaption>Share of the next month's missed clicks held by each top 50</figcaption>
-    <ul class="legend"><li><i style="border-color:var(--leaf)"></i>The rule</li><li><i style="border-color:var(--dry)"></i>Flat cutoff</li><li><i class="b" style="border-color:var(--grey)"></i>Best possible 50</li></ul>
-    [[MONTHS]]
-    <p class="take">The rule led clearly from November to January. The cutoff then caught up, and edged ahead in March.</p>
-    [[MONTHS_TABLE]]
-  </figure>
-  <p>The shortfalls also lasted. On average, [[RULE_PREC]] of the rule's pages were still below expectation a month later, against [[CUT_PREC]] for the cutoff and [[BASE]] for all pages.</p>
+  <div class="wrap">
+    <h2>The results: the simple rule held up</h2>
 
-  <h3>Machine learning tied the rule</h3>
-  <p>I chose the model on January and February, then tested it on April pages and what happened to them in May: [[T_PAGES]] pages from [[T_CLIENTS]] clients. It scored [[M_MODEL]] against the rule's [[M_RULE]]. That gap is too small to call, and at 100 pages the rule was ahead.</p>
-  [[MODEL_TABLE]]
-  <p>I kept the rule. It does as well, and an editor can check any score by hand.</p>
+    <div class="result two wide-right">
+      <div>
+        <h3>It found lasting problems, not bad weeks</h3>
+        <p>A good pick is a page that is <em>still</em> short of clicks a month later. Of every 100 pages the rule picked, <mark>95 still were.</mark> Try the others.</p>
+        <div class="switch stack" role="group" aria-label="Pages picked by" id="hundred-switch">
+          <button type="button" data-n="[[RULE_N]]" aria-pressed="true">The rule <b>[[RULE_N]]</b></button>
+          <button type="button" data-n="[[CUT_N]]" aria-pressed="false">Simple cutoff <b>[[CUT_N]]</b></button>
+          <button type="button" data-n="[[BASE_N]]" aria-pressed="false">Any page at all <b>[[BASE_N]]</b></button>
+        </div>
+      </div>
+      <div class="hundred" id="hundred" role="img" aria-label="Of every 100 pages, those still missing clicks a month later: rule [[RULE_N]], simple cutoff [[CUT_N]], any page [[BASE_N]]."></div>
+    </div>
 
-  <h3>The sealed June test agreed, with a warning</h3>
-  <p>On May pages and their June outcome, the rule was ahead again, [[J_RULE]] against [[J_CUT]]. But every number was several times larger than in any earlier month, so I looked for the reason.</p>
-  <p>Two pages from one client had click rates above 50%. They pushed the expected rate at position 3 from about 0.6% to 6.1%, which made ordinary pages look as if they were missing thousands of clicks. With those two pages left out of the expected rates, the rule scores [[A_RULE]] and the cutoff [[A_CUT]].</p>
-  [[JUNE_TABLE]]
-  <p>The first column is the sealed result, and it stands as recorded. I ran the second after seeing the first, so it explains June but is not a second blind test. The recorded lead over the cutoff has a 95% interval from [[J_LO]] to +[[J_HI]] points, so it could be chance.</p>
+    <div class="result two wide-right">
+      <div>
+        <h3>It beat the simple cutoff in five of six months</h3>
+        <p>In April, 50 pages was only 1 in every [[ONE_IN]]. The rule's 50 held [[M_RULE]] of all the clicks missed the next month, <mark>about [[TIMES]] times their fair share.</mark></p>
+        <p>Over six months, the rule's 50 held [[RULE_AVG]] on average and the cutoff's held [[CUT_AVG]]. The best possible 50, chosen with hindsight, held [[BEST_AVG]].</p>
+        <p class="take">The cutoff takes pages with a click rate under 0.5% at positions 1 to 20, busiest first.</p>
+      </div>
+      <figure>
+        <figcaption>Share of the next month's missed clicks held by each list of 50</figcaption>
+        <ul class="legend"><li><i class="l-rule"></i>The rule</li><li><i class="l-cut"></i>Simple cutoff</li><li><i class="l-best"></i>Best possible 50</li></ul>
+        [[MONTHS]]
+        <p class="take">The rule led clearly from November to January. The cutoff then caught up, and edged ahead in March.</p>
+        [[MONTHS_TABLE]]
+      </figure>
+    </div>
+
+    <div class="result two wide-right">
+      <div>
+        <h3>Machine learning only tied it</h3>
+        <p>I chose the model on January and February, then tested it on April pages and what happened to them in May: [[T_PAGES]] pages from [[T_CLIENTS]] clients. It scored [[M_MODEL]] against the rule's [[M_RULE]]. That gap is too small to call, and at 100 pages the rule was ahead.</p>
+        <p><mark>I kept the rule.</mark> It does as well, and an editor can check any score by hand.</p>
+      </div>
+      <figure>
+        <figcaption>Share of missed clicks held by each top 50, April pages</figcaption>
+        [[MODEL_BARS]]
+        <details><summary>Show the numbers</summary>[[MODEL_TABLE]]</details>
+      </figure>
+    </div>
+
+    <div class="result two wide-right">
+      <div>
+        <h3>The sealed June test came with a warning</h3>
+        <p>The rule beat the cutoff again, [[J_RULE]] against [[J_CUT]]. But every number was several times larger than in earlier months, and sorting by impressions alone came out ahead. So I looked for the reason.</p>
+        <p><mark>Two odd pages had bent the scale.</mark> Both came from one client and had click rates above 50%. They pushed the expected rate at position 3 from about 0.6% to 6.1%, so ordinary pages seemed to miss thousands of clicks.</p>
+        <p>With those two left out of the expected rates, the rule scores [[A_RULE]] and the cutoff [[A_CUT]].</p>
+      </div>
+      <figure>
+        <figcaption>June: share of missed clicks held by each top 50</figcaption>
+        <div class="switch" role="group" aria-label="June results" id="june-switch">
+          <button type="button" data-june="a" aria-pressed="true">As recorded</button>
+          <button type="button" data-june="b" aria-pressed="false">Without the two odd pages</button>
+        </div>
+        [[JUNE_BARS]]
+        <p class="take">The recorded result is the sealed one, and it stands. I ran the second after seeing the first, so it explains June but is not a second blind test. The recorded lead over the cutoff has a 95% interval from [[J_LO]] to +[[J_HI]] points, so <strong>it could be chance.</strong></p>
+        <details><summary>Show the numbers</summary>[[JUNE_TABLE]]</details>
+      </figure>
+    </div>
+  </div>
 </section>
 
-<section id="limits">
-  <h2>Limitations</h2>
-  <ul>
-    <li><strong>This does not show that edits work.</strong> Nobody changed a title in this data. It shows where clicks are missing, not what would bring them back.</li>
-    <li><strong>A few clients dominate.</strong> Two clients supply [[TWO_LO]] to [[TWO_HI]] of the 50 pages each month.</li>
-    <li><strong>The list changes quickly.</strong> Only [[KEEP_LO]] to [[KEEP_HI]] of the 50 pages stay from one month to the next.</li>
-    <li><strong>Average position hides detail.</strong> One page can appear for many searches, in very different places.</li>
-    <li><strong>A few odd pages can distort the expected rates,</strong> as June showed.</li>
-    <li><strong>Pages deleted later are missing,</strong> because the data records deletion only as of its export.</li>
-    <li><strong>This is one portfolio.</strong> The patterns were observed for these clients in these months, and say nothing about how search engines rank pages.</li>
-  </ul>
+<section id="limits" class="petal">
+  <div class="wrap">
+    <h2>Limitations: what this cannot tell you</h2>
+    <p class="big"><mark>This does not show that edits work.</mark> Nobody changed a title in this data. It shows where clicks are missing, not what would bring them back.</p>
+    <ul class="cols">
+      <li><strong>A few clients dominate.</strong> Two clients supply [[TWO_LO]] to [[TWO_HI]] of the 50 pages each month.</li>
+      <li><strong>The list changes quickly.</strong> Only [[KEEP_LO]] to [[KEEP_HI]] of the 50 pages stay from one month to the next.</li>
+      <li><strong>Average position hides detail.</strong> One page can appear for many searches, in very different places.</li>
+      <li><strong>A few odd pages can distort the expected rates,</strong> as June showed.</li>
+      <li><strong>Pages deleted later are missing,</strong> because the data records deletion only as of its export.</li>
+      <li><strong>This is one portfolio.</strong> The patterns were observed for these clients in these months, and say nothing about how search engines rank pages.</li>
+    </ul>
+  </div>
 </section>
 
-<section id="recommendations">
-  <h2>Ranked recommendations</h2>
-  <p>The final worklist uses June 2026, with two safeguards added after testing. Pages with a click rate above 10% are left out of the expected rates, and no client gets more than 10 of the 50 places. It covers [[Q_CLIENTS]] clients, and [[Q_READY]] pages are ready for a title and snippet review. No later month exists to test it against.</p>
-  <ol class="actions">
-    <li><b>[[N_STEADY_SHORTFALL]]</b><div><strong>Steady shortfall: review the title and snippet</strong><span>Clicks are well below expectation, with no warning sign. Start here.</span></div></li>
-    <li><b>[[N_NEW_PAGE]]</b><div><strong>New page: review it too, then compare next month</strong><span>I expected new pages to settle by themselves. In past months they did not.</span></div></li>
-    <li><b>[[N_ALMOST_NO_CLICKS]]</b><div><strong>Almost no clicks: look at the search results page first</strong><span>An answer box or a mismatched search may explain more than the title does.</span></div></li>
-    <li><b>[[N_DEEP_POSITION]]</b><div><strong>Deep position: work on content and ranking first</strong><span>Past position 20, a better title is unlikely to be the main need. No page in the June list has this reason.</span></div></li>
-    <li><b>[[N_ONE_DAY_SPIKE]]</b><div><strong>One-day spike: wait a month</strong><span>A quarter or more of the impressions came on a single day.</span></div></li>
-  </ol>
-  <figure>
-    <figcaption>One-day spikes fade, and most other shortfalls last</figcaption>
-    [[KEPT]]
-    <p class="take">The typical page for each reason, from the top 100 in each of six past months. A value above 100% means the gap grew. Some reasons have few picks.</p>
-    [[KEPT_TABLE]]
-  </figure>
-  <p>A person should check every page before changing it. Titles should not be published automatically, and no page should be removed because it is on this list.</p>
-  <p><strong>The most useful next step is an experiment.</strong> Change the titles on a random half of the listed pages, leave the rest alone, and compare them after a month or two.</p>
+<section id="recommendations" class="leaf">
+  <div class="wrap">
+    <h2>Ranked recommendations: who to visit first</h2>
+    <div class="two">
+      <p>This is the final list: 50 pages from June 2026. Each gets a reason, and each reason has a different next step. <strong>[[Q_READY]] of the 50 are ready for a title and snippet review.</strong> Choose a reason to find its flowers.</p>
+      <p>I added two safeguards after testing. Pages with a click rate above 10% are left out of the expected rates, and no client gets more than 10 of the 50 places. The list covers [[Q_CLIENTS]] clients. No later month exists to test it against.</p>
+    </div>
+    <div class="bed">
+      <div class="plot" id="plot" aria-hidden="true"></div>
+      <ol class="actions" id="actions">
+        <li><button type="button" data-code="steady_shortfall" aria-pressed="true"><b>[[N_STEADY_SHORTFALL]]</b><span><strong>Steady shortfall: review the title and snippet</strong>Clicks are well below expectation, with no warning sign. Start here.</span></button></li>
+        <li><button type="button" data-code="new_page" aria-pressed="false"><b>[[N_NEW_PAGE]]</b><span><strong>New page: review it too, then compare next month</strong>I expected new pages to settle by themselves. In past months they did not.</span></button></li>
+        <li><button type="button" data-code="almost_no_clicks" aria-pressed="false"><b>[[N_ALMOST_NO_CLICKS]]</b><span><strong>Almost no clicks: look at the search results page first</strong>An answer box or a mismatched search may explain more than the title does.</span></button></li>
+        <li><button type="button" data-code="deep_position" aria-pressed="false"><b>[[N_DEEP_POSITION]]</b><span><strong>Deep position: work on content and ranking first</strong>Past position 20, a better title is unlikely to be the main need. No page in the June list has this reason.</span></button></li>
+        <li><button type="button" data-code="one_day_spike" aria-pressed="false"><b>[[N_ONE_DAY_SPIKE]]</b><span><strong>One-day spike: wait a month</strong>A quarter or more of the impressions came on a single day.</span></button></li>
+      </ol>
+    </div>
+    <div class="two after">
+      <figure>
+        <figcaption>One-day spikes fade, and most other shortfalls last</figcaption>
+        [[KEPT]]
+        <p class="take">The typical page for each reason, from the top 100 in each of six past months. A value above 100% means the gap grew. Some reasons have few picks.</p>
+        [[KEPT_TABLE]]
+      </figure>
+      <div>
+        <h3>A person should check every page</h3>
+        <p>Titles should not be published automatically, and no page should be removed because it is on this list.</p>
+        <h3>The best next step is an experiment</h3>
+        <p><mark>Change the titles on a random half of the listed pages,</mark> leave the rest alone, and compare them after a month or two. That would show whether edits bring clicks back.</p>
+      </div>
+    </div>
+  </div>
 </section>
 
-<section id="reproduce">
-  <h2>Reproducibility</h2>
-  <p>Everything is in the <a href="[[REPO]]">public repository</a>. The data is restricted, so rerunning it needs approved access to the FlyRank dataset on Hugging Face.</p>
-<pre><code>git clone [[REPO]]
+<section id="reproduce" class="wrap">
+  <h2>Reproducibility: check my work</h2>
+  <div class="two">
+    <div>
+      <p>Everything is in the <a href="[[REPO]]">public repository</a>. The data is restricted, so rerunning it needs approved access to the FlyRank dataset on Hugging Face.</p>
+<pre tabindex="0"><code>git clone [[REPO]]
 cd wilt
 pip install -r requirements.txt
 hf auth login</code></pre>
-  <p>Then run the notebooks in order, in Jupyter or Colab, and run <code>python work/scripts/build_paper.py</code> to redraw this page.</p>
-  <ul>
-    <li><a href="[[REPO]]/blob/main/work/notebooks/w04_baseline_score.ipynb">The rule and its first review</a></li>
-    <li><a href="[[REPO]]/blob/main/work/notebooks/w05_model.ipynb">The four models</a></li>
-    <li><a href="[[REPO]]/blob/main/work/notebooks/w06_validation_audit.ipynb">Six months of tests and the leak check</a></li>
-    <li><a href="[[REPO]]/blob/main/work/notebooks/w07_action_playbook.ipynb">The editor's playbook</a></li>
-    <li><a href="[[REPO]]/blob/main/work/notebooks/capstone.ipynb">The capstone notebook behind this page</a></li>
-    <li><a href="[[REPO]]/blob/main/work/scripts/sealed_june.py">The sealed June test</a> and <a href="[[REPO]]/blob/main/work/outputs/sealed_june_metrics.json">its recorded result</a></li>
-  </ul>
-  <p>Random seeds are fixed at 42. Results from the tree-based models can shift slightly between library versions.</p>
+      <p>Then run the notebooks in order, in Jupyter or Colab, and run <code>python work/scripts/build_paper.py</code> to redraw this page. Random seeds are fixed at 42. Results from the tree-based models can shift slightly between library versions.</p>
+    </div>
+    <ul class="links">
+      <li><a href="[[REPO]]/blob/main/work/notebooks/w04_baseline_score.ipynb">The rule and its first review</a></li>
+      <li><a href="[[REPO]]/blob/main/work/notebooks/w05_model.ipynb">The four models</a></li>
+      <li><a href="[[REPO]]/blob/main/work/notebooks/w06_validation_audit.ipynb">Six months of tests and the leak check</a></li>
+      <li><a href="[[REPO]]/blob/main/work/notebooks/w07_action_playbook.ipynb">The editor's playbook</a></li>
+      <li><a href="[[REPO]]/blob/main/work/notebooks/capstone.ipynb">The capstone notebook behind this page</a></li>
+      <li><a href="[[REPO]]/blob/main/work/scripts/sealed_june.py">The sealed June test</a> and <a href="[[REPO]]/blob/main/work/outputs/sealed_june_metrics.json">its recorded result</a></li>
+    </ul>
+  </div>
 </section>
 
-<section id="credit">
-  <h2>Acknowledgments and data credit</h2>
-  <p>Built on the FlyRank ML Internship dataset, from <a href="https://flyrank.ai">flyrank.ai</a>. Thank you to the FlyRank team for the data, the starter code and the assignments that shaped this work.</p>
-  <p>The position formula follows Google's <a href="https://support.google.com/webmasters/answer/12917991">Search Console table reference</a>.</p>
+<section id="credit" class="deep last">
+  <div class="wrap">
+    <h2>Acknowledgments and data credit</h2>
+    <div class="two">
+      <p class="big">Built on the FlyRank ML Internship dataset, from <a href="https://flyrank.ai">flyrank.ai</a>. Thank you to the FlyRank team for the data, the starter code and the assignments that shaped this work.</p>
+      <p>The position formula follows Google's <a href="https://support.google.com/webmasters/answer/12917991">Search Console table reference</a>. This page is animated with <a href="https://threejs.org">three.js</a> and <a href="https://gsap.com">GSAP</a>.<br><br>Kishia Gaytano, 2026. <a href="https://github.com/kishiagaytano">GitHub</a> and <a href="https://kishiagaytano.vercel.app">portfolio</a></p>
+    </div>
+  </div>
+  <div class="meadow" id="meadow" aria-hidden="true"></div>
 </section>
 </main>
-</div>
-<footer><p>Kishia Gaytano, 2026. <a href="https://github.com/kishiagaytano">GitHub</a> and <a href="https://kishiagaytano.vercel.app">portfolio</a></p></footer>
-<div id="tip" role="status"></div>
-<script>
-const tip = document.getElementById("tip");
-const show = (el, x, y) => {
-  tip.textContent = el.dataset.tip; tip.classList.add("on");
-  const w = tip.offsetWidth, h = tip.offsetHeight;
-  tip.style.left = Math.max(8, Math.min(x - w / 2, innerWidth - w - 8)) + "px";
-  tip.style.top = (y - h - 14 < 8 ? y + 18 : y - h - 14) + "px";
-};
-const hide = () => tip.classList.remove("on");
-document.querySelectorAll("[data-tip]").forEach(el => {
-  el.addEventListener("pointermove", e => show(el, e.clientX, e.clientY));
-  el.addEventListener("pointerleave", hide);
-  el.addEventListener("focus", () => { const r = el.getBoundingClientRect(); show(el, r.left + r.width / 2, r.top + 20); });
-  el.addEventListener("blur", hide);
-});
-const links = new Map([...document.querySelectorAll("nav a")].map(a => [a.hash.slice(1), a]));
-const io = new IntersectionObserver(seen => seen.forEach(e => {
-  if (!e.isIntersecting) return;
-  links.forEach(a => a.removeAttribute("aria-current"));
-  links.get(e.target.id).setAttribute("aria-current", "true");
-}), { rootMargin: "-15% 0px -75% 0px" });
-document.querySelectorAll("main section").forEach(s => io.observe(s));
-</script>
+<div id="tip" role="tooltip"></div>
+<script type="application/json" id="garden-data">[[DATA]]</script>
 </body>
 </html>

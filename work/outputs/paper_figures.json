@@ -1,5 +1,49 @@
 {
   "hero_month": "2026-03",
+  "game": [
+    {
+      "kind": "pick",
+      "position": 3.5,
+      "impressions": 203497,
+      "clicks": 289,
+      "expected": 843
+    },
+    {
+      "kind": "pick",
+      "position": 3.7,
+      "impressions": 134984,
+      "clicks": 1,
+      "expected": 505
+    },
+    {
+      "kind": "pick",
+      "position": 4.2,
+      "impressions": 143019,
+      "clicks": 43,
+      "expected": 535
+    },
+    {
+      "kind": "busy",
+      "position": 3.3,
+      "impressions": 617124,
+      "clicks": 5668,
+      "expected": 2555
+    },
+    {
+      "kind": "deep",
+      "position": 57.0,
+      "impressions": 39405,
+      "clicks": 3,
+      "expected": 13
+    },
+    {
+      "kind": "small",
+      "position": 3.0,
+      "impressions": 1499,
+      "clicks": 0,
+      "expected": 6
+    }
+  ],
   "hero": [
     {
       "position": 3.5,
