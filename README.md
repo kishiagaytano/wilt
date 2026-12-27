@@ -45,7 +45,7 @@ It contains observed search and engagement measurements, content metadata, and t
 - **Forward windows**, which make the validation metric below computable at all.
 - **More clients** for grouped validation, roughly 70 with usable history against 32 here.
 
-*Read so far: March 2026, for the data contract in [`w03`](work/notebooks/w03_data_contract.ipynb). That month holds 9,841,378 page-days from 55 clients. After a 1,000-impression floor and removing deleted pages, 45,054 pages from 32 clients remain. June 2026 stays sealed as the final test month.*
+*The data contract in [`w03`](work/notebooks/w03_data_contract.ipynb) uses March 2026; the baseline and model use October 2025 to May 2026. March holds 9,841,378 page-days from 55 clients. After a 1,000-impression floor and removing deleted pages, 45,054 pages from 32 clients remain. June 2026 stays sealed as the final test month.*
 
 Absolute CTR levels differ between the two. Aggregate CTR on the starter slice runs around 0.31%, while [`docs/data-dictionary.md`](docs/data-dictionary.md) cites ≈2.78% for positions 1–3 at warehouse scale. Every claim below relies on the *shape* of the position→CTR relationship, not its level. Level claims get re-derived on the warehouse before they are published.
 
@@ -96,13 +96,15 @@ This replaces the metric framed in ML-03, which counted flagged pages moving bac
 
 ## Current status
 
-**ML-02 to ML-04 are complete. ML-07 (baseline) is next.**
+**ML-02 to ML-04, ML-07 and ML-08 are complete. ML-09 (validation) is next.**
 
 Done:
 
 - **ML-02, research question and lane.** Lane chosen against measured evidence rather than descriptions, with three rejected alternatives and the numbers behind each. [`w01`](work/notebooks/w01_research_question.ipynb)
 - **ML-03, task framing.** Task type, target definition, success metric, unit of analysis, and why a fixed rule fails here. [`w02`](work/notebooks/w02_ml_task_framing.ipynb)
 - **ML-04, data contract.** Grain, row counts and availability checked on March 2026 warehouse data, five features defined, and a deliberate leak shown and removed. [`w03`](work/notebooks/w03_data_contract.ipynb)
+- **ML-07, baseline.** A readable rule ranks pages by clicks missed for their position. All of its March top 50 were still below expectation in April, against a 68.6% base rate. [`w04`](work/notebooks/w04_baseline_score.ipynb)
+- **ML-08, model.** Four models tested on a later month and unseen clients. The chosen one ties the rule: its top 50 hold 5.36% of next-month missed clicks, against 5.22%. The rule stays the recommendation. [`w05`](work/notebooks/w05_model.ipynb)
 - **Exploratory work on the starter slice.** The position→CTR curve and the estimator bias, the click-count noise profile, the structural missingness of keyword data by content type, and the five-split instability result. [`notebooks/01`](notebooks/01_first_look_and_discovery.ipynb), [`notebooks/02`](notebooks/02_your_first_readable_model.ipynb)
 - **Reference pipeline run end to end** for comparison, unmodified.
 
@@ -110,9 +112,7 @@ In progress and not started:
 
 | Step | Status |
 |---|---|
-| ML-07, signal checks, expected-CTR baseline and shrinkage | Next |
-| ML-08, model | Not started |
-| ML-09, validation and forward-window check | Not started |
+| ML-09, validation and forward-window check | Next |
 | ML-10, action playbook and reason codes | Not started |
 | ML-11, capstone write-up and paper | Not started |
 
@@ -122,7 +122,7 @@ In progress and not started:
 
 | Path | What it is |
 |---|---|
-| `work/notebooks/` | My assignment notebooks. `w01`, `w02`, `w03` complete; the rest are skeletons. |
+| `work/notebooks/` | My assignment notebooks. `w01` to `w03`, `w04_baseline_score` and `w05_model` complete; the rest are skeletons. |
 | `notebooks/01`, `notebooks/02` | Guided starter notebooks, run top to bottom, with my own experiments in the open cells. |
 | `notebooks/03` | The DuckDB and Hugging Face workflow for the full release. Not yet run. |
 | `scripts/01–05`, `run_all.py` | The reference pipeline: prepare, baseline, train, evaluate, report. Unmodified, kept as the comparison point. |
