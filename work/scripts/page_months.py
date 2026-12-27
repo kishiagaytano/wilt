@@ -77,3 +77,51 @@ def baseline_score(pages, table):
     p["shrunk_ctr"] = (p["clicks"] + K * p["expected_ctr"]) / (p["impressions"] + K)
     p["score"] = p["impressions"] * (p["expected_ctr"] - p["shrunk_ctr"])
     return p
+
+
+FEATURES = ["log_impressions", "log_expected_clicks", "log_clicks", "log_missed", "ctr_ratio", "position",
+            "days", "peak_day_share", "age_days", "log_impressions_prev", "ctr_ratio_prev", "had_prev",
+            "client_ctr_ratio"]
+
+
+def model_frame(before, now, after, month):
+    """One row per eligible page in `month`: features up to that month, outcome from the month after.
+
+    `before`, `now` and `after` are the page totals of three consecutive months.
+    """
+    pages = now[now["impressions"] >= FLOOR]
+    p = baseline_score(pages, expected_table(pages)).reset_index(drop=True)
+    expected = p["impressions"] * p["expected_ctr"]
+
+    p["log_impressions"] = np.log1p(p["impressions"])
+    p["log_expected_clicks"] = np.log1p(expected)
+    p["log_clicks"] = np.log1p(p["clicks"])
+    p["log_missed"] = np.log1p(p["score"].clip(lower=0))
+    p["ctr_ratio"] = (p["clicks"] + 1) / (expected + 1)
+    first_day = pd.Timestamp(f"{month}-01")
+    created = pd.to_datetime(p["content_created_date"]).dt.tz_localize(None)
+    p["age_days"] = (first_day + pd.offsets.MonthEnd(0) - created).dt.days
+
+    # the month before, for pages that already had search data then
+    b = before[KEY + ["impressions", "clicks", "position"]].copy()
+    b_expected = b["impressions"] * expected_ctr(b, expected_table(before[before["impressions"] >= FLOOR]))
+    b["log_impressions_prev"] = np.log1p(b["impressions"])
+    b["ctr_ratio_prev"] = (b["clicks"] + 1) / (b_expected + 1)
+    p = p.merge(b[KEY + ["log_impressions_prev", "ctr_ratio_prev"]], on=KEY, how="left")
+    p["had_prev"] = p["log_impressions_prev"].notna().astype(int)
+    p["log_impressions_prev"] = p["log_impressions_prev"].fillna(0)
+    p["ctr_ratio_prev"] = p["ctr_ratio_prev"].fillna(1)
+
+    # how the client's other pages do against expectation in the same month
+    totals = p.assign(e=expected).groupby("client_hash_id")[["clicks", "e"]].transform("sum")
+    p["client_ctr_ratio"] = (totals["clicks"] - p["clicks"] + 10) / (totals["e"] - expected + 10)
+
+    # outcome: clicks missed in the next month, zero when the page is at or above expectation
+    a = after[KEY + ["impressions", "clicks", "position"]].copy()
+    a_expected = expected_ctr(a, expected_table(after[after["impressions"] >= FLOOR]))
+    a["missed_next"] = (a["impressions"] * a_expected - a["clicks"]).clip(lower=0)
+    p = p.merge(a[KEY + ["missed_next"]], on=KEY, how="left")
+    p["missed_next"] = p["missed_next"].fillna(0)
+    p["below_next"] = (p["missed_next"] > 0).astype(int)
+    p["month"] = month
+    return p
