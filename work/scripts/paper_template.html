@@ -3,23 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Which web pages are missing out on clicks? By Kishia Gaytano</title>
+<title>Wilt: which web pages are missing out on clicks? By Kishia Gaytano</title>
 <meta name="description" content="Some web pages show up in search and still get few clicks. A simple, tested way to find them, explained for everyone. By Kishia Gaytano.">
 <meta name="author" content="Kishia Gaytano">
 <meta name="theme-color" content="#cfeaf4">
-<meta property="og:title" content="Which web pages are missing out on clicks?">
+<meta property="og:title" content="Wilt: which web pages are missing out on clicks?">
 <meta property="og:description" content="Each flower is a real web page. It wilts when people see it in search but do not click.">
 <meta property="og:type" content="article">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M9 31V12a6 6 0 0 1 12 0v5' fill='none' stroke='%231a8a55' stroke-width='3'/%3E%3Cellipse cx='21' cy='22' rx='5' ry='7' fill='%23e2447a'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="garden.css?v=2">
+<link rel="stylesheet" href="garden.css?v=3">
 <noscript><style>.scene, .plot, .clock-art, .plate, .step, .switch, .needs-js, .night, .lab, .crawl, .weeds, .vase, .again, .copy { display: none !important; } .fallen, .clock { grid-template-columns: 1fr; } .stack button { opacity: 1; } .packet { height: auto; } .flip, .packet:hover .flip { transform: none; } .face { position: relative; } .back { transform: none; } .back strong, .art, .sealed .front::after { display: none; } .front { padding-bottom: 1rem; } .story, .bed { display: block; } .steps li { min-height: 0; margin-bottom: 1.5rem; } .last { padding-bottom: 5rem; }</style></noscript>
 <script type="importmap">{"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js"}}</script>
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js" integrity="sha384-3vCAhD+a3BOliP3QqjQINn6ZWiZxoqu0WFxX5ZQZgqekDZuSb1mJBrrLMmu94H8f" crossorigin="anonymous"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js" integrity="sha384-H2WL1iy/jKQQ7MTHU2hskZKNHTYWWD/KgKE1vCNnaWY8An2ESTh23KN/fTp8XS3j" crossorigin="anonymous"></script>
-<script type="module" src="garden.js?v=2"></script>
+<script type="module" src="garden.js?v=3"></script>
 </head>
 <body>
 <a class="skip" href="#abstract">Skip to the paper</a>
@@ -27,7 +27,7 @@
 <header class="hero" id="top">
   <div class="stage">
     <div class="wrap hero-text">
-      <h1>Which web pages are missing out on clicks?</h1>
+      <h1 aria-label="Wilt: which web pages are missing out on clicks?"><span class="name" aria-hidden="true"><i>W</i><i>i</i><i>l</i><i>t</i></span><span class="ask" aria-hidden="true">Which web pages are missing out on clicks?</span></h1>
       <p class="lead">Some pages show up in search, yet few people click them. I tested a simple way to find them, so an editor knows where to look first.</p>
       <p class="by">Published by: Kishia Gaytano, 2026.</p>
     </div>
@@ -48,7 +48,7 @@
 
 <nav class="vine" aria-label="Sections">
   <div class="wrap vine-in">
-    <a href="#abstract">Short version</a><a href="#problem">The problem</a><a href="#data">Data</a><a href="#method">Method</a><a href="#results">Results</a><a href="#limits">Limits</a><a href="#recommendations">What to do</a><a href="#reproduce">Reproduce</a><a href="#credit">Credit</a>
+    <a class="home" href="#top">Wilt</a><a href="#abstract">Short version</a><a href="#problem">The problem</a><a href="#data">Data</a><a href="#method">Method</a><a href="#results">Results</a><a href="#limits">Limits</a><a href="#recommendations">What to do</a><a href="#reproduce">Reproduce</a><a href="#credit">Credit</a>
   </div>
   <div class="grow" aria-hidden="true"><i></i><svg class="bee" viewBox="0 0 30 22"><ellipse cx="13" cy="6" rx="5" ry="6" fill="#cfeaf4"/><ellipse cx="19" cy="6" rx="4" ry="5" fill="#e6f5fa"/><ellipse cx="15" cy="13" rx="10" ry="7" fill="#ffd84d"/><path d="M11 6.6v12.8M16 6v14M21 7.6v10.8" stroke="#12352a" stroke-width="2.4"/></svg></div>
 </nav>
@@ -58,7 +58,7 @@
 <section id="abstract" class="wrap">
   <h2>Abstract: the short version</h2>
   <div class="abs">
-    <p class="big">An editor with thousands of web pages can review only a few dozen each month, so <mark>which should come first?</mark> I used nine months of search data from the FlyRank ML internship, covering [[PAGES]] pages from [[CLIENTS]] clients. A simple rule ranks pages by the clicks they miss compared with others at a similar search position, and I tested it against a flat click-rate cutoff and four machine learning models. Over six monthly tests, the rule's top 50 pages held an average of [[RULE_AVG]] of the next month's missed clicks, against [[CUT_AVG]] for the cutoff, and <mark>the best model only tied it.</mark> The result is a monthly worklist that helps an editor choose where to look, <mark>not proof that editing those pages will bring clicks back.</mark></p>
+    <p class="big">An editor with thousands of web pages can review only a few dozen each month, so <mark>which should come first?</mark> This project is called <strong>Wilt</strong>, because a page that loses clicks is like a flower that droops: still there, but fading. I used nine months of search data from the FlyRank ML internship, covering [[PAGES]] pages from [[CLIENTS]] clients. A simple rule ranks pages by the clicks they miss compared with others at a similar search position, and I tested it against a flat click-rate cutoff and four machine learning models. Over six monthly tests, the rule's top 50 pages held an average of [[RULE_AVG]] of the next month's missed clicks, against [[CUT_AVG]] for the cutoff, and <mark>the best model only tied it.</mark> The result is a monthly worklist that helps an editor choose where to look, <mark>not proof that editing those pages will bring clicks back.</mark></p>
     <div class="key">
       <h3>How to read the garden</h3>
       <div class="plate" id="plate" aria-hidden="true"></div>

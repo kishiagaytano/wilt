@@ -112,11 +112,11 @@ function growField(THREE) {
   const loose = drift ? Array.from({ length: drift.count }, () => ({ x: rand() * 15 - 3, y: rand() * 6, z: rand() * 5 - 2, s: .5 + rand(), a: rand() * 6 })) : [];
 
   const puff = new THREE.SphereGeometry(1, 20, 14), white = new THREE.MeshLambertMaterial({ color: "#ffffff", emissive: "#dcecf2", emissiveIntensity: .55, fog: false });
-  const clouds = (small ? [[3, 9.6, .5]] : [[6.4, 12, .55], [9.8, 8.2, .62], [15, 10.6, .7]]).map(([x, y, s]) => { const g = new THREE.Group(); [[0, 0, 1.25], [1.3, -.2, .95], [-1.35, -.25, .9], [.5, .5, .9], [2.2, -.45, .55]].forEach(([a, b, r]) => { const m = new THREE.Mesh(puff, white); m.position.set(a, b, 0); m.scale.set(r, r * .78, r * .6); g.add(m); }); g.position.set(x, y, -24); g.userData.x = x; g.scale.setScalar(s); scene.add(g); return g; });
+  const clouds = (small ? [[phone ? 2.4 : 3, 13.1, .5]] : [[6.4, 12, .55], [12, 8, .62], [15, 10.6, .7]]).map(([x, y, s]) => { const g = new THREE.Group(); [[0, 0, 1.25], [1.3, -.2, .95], [-1.35, -.25, .9], [.5, .5, .9], [2.2, -.45, .55]].forEach(([a, b, r]) => { const m = new THREE.Mesh(puff, white); m.position.set(a, b, 0); m.scale.set(r, r * .78, r * .6); g.add(m); }); g.position.set(x, y, -24); g.userData.x = x; g.scale.setScalar(s); scene.add(g); return g; });
   // Butterflies circle the open flowers, drift down to the meadow when they wilt, and one lands on the flower you choose
   const wing = new THREE.Shape(); wing.moveTo(0, 0); wing.bezierCurveTo(.1, .34, .42, .4, .4, .12); wing.bezierCurveTo(.4, 0, .24, -.02, .12, -.03); wing.bezierCurveTo(.3, -.08, .32, -.3, .16, -.3); wing.bezierCurveTo(.06, -.28, 0, -.12, 0, 0);
   const wg = new THREE.ShapeGeometry(wing, 10), body = new THREE.CapsuleGeometry(.022, .22, 4, 8), dark = lam("#12352a");
-  const flies = ["#ff9a3d", "#5b8def", "#ffd84d", "#b17be0", "#ff9a3d", "#ffffff"].slice(0, small ? 3 : 6).map((c, k) => { const g = new THREE.Group(), w = [1, -1].map(s => { const h = new THREE.Group(), m = new THREE.Mesh(wg, lam(c, { side: THREE.DoubleSide })); m.scale.x = s; h.add(m); g.add(h); return h; }); g.add(new THREE.Mesh(body, dark)); g.position.set(-6 + k * 2.5, 5, 1); scene.add(g); return { g, w, k, a: rand() * 6, land: null }; });
+  const flies = ["#ff9a3d", "#5b8def", "#ffd84d", "#b17be0", "#ff9a3d", "#ffffff"].slice(0, small ? 3 : 6).map((c, k) => { const g = new THREE.Group(), w = [1, -1].map(s => { const h = new THREE.Group(), m = new THREE.Mesh(wg, lam(c, { side: THREE.DoubleSide })); m.scale.x = s; h.add(m); g.add(h); return h; }); g.add(new THREE.Mesh(body, dark)); g.position.set(-6 + k * 2.5, 2.4, 1); scene.add(g); return { g, w, k, a: rand() * 6, land: null }; });
   const dusk = { v: 0 }, day = C("#cfeaf4"), low = C("#fbdcc4"), blush = C("#f6d3e4"), home = disc.position.y, goal = v3(0, 0, 0), tone = C("#cfeaf4");
   function weather() { tone.copy(day).lerp(blush, clamp(dusk.v * 2)).lerp(low, clamp(dusk.v * 2 - 1)); scene.fog.color.copy(tone); hero.style.backgroundColor = `#${tone.getHexString()}`; disc.material.color.copy(C("#ffd84d")).lerp(C("#ff9d4d"), dusk.v); if (!small) disc.position.y = home - dusk.v * 2.2; sun.intensity = mix(2.6, 2.1, dusk.v); }
 
@@ -134,7 +134,7 @@ function growField(THREE) {
     flies.forEach(b => {
       const f = plants[(b.k * 3 + 1) % plants.length], t = time * .55 + b.a, onHead = b.land !== null && plants.find(x => x.i === b.land);
       if (onHead) goal.copy(onHead.g.position).add(onHead.head.position).add(up.clone().multiplyScalar(.32));
-      else { goal.copy(f.g.position); goal.x += Math.sin(t) * 1.5; goal.z += Math.cos(t * .8) * 1.1 + .6; goal.y += mix(f.H + (phone ? .1 : .7), 1.1, dusk.v) + Math.sin(t * 2.3) * .35; }
+      else { goal.copy(f.g.position); goal.x += Math.sin(t) * 1.5; goal.z += Math.cos(t * .8) * 1.1 + .6; goal.y += mix(f.H + (phone ? .1 : .3), 1.1, dusk.v) + Math.sin(t * 2.3) * .35; }
       const near = b.g.position.distanceTo(goal); b.g.position.lerp(goal, calm ? 1 : onHead ? .07 : .025);
       const flap = calm ? .5 : near < .2 && onHead ? .55 + Math.sin(time * 2.2) * .45 : Math.sin(time * 17 + b.a) * .95; b.w[0].rotation.y = -flap; b.w[1].rotation.y = flap;
       b.g.rotation.set(-.5, Math.sin(t) * .6, Math.cos(t) * .4);
@@ -145,7 +145,7 @@ function growField(THREE) {
   new ResizeObserver(size).observe(box); size();
   $(".stage").classList.add("has3d");
 
-  field.open = v => { if (calm) dusk.v = v ? 0 : 1; else gsap.to(dusk, { v: v ? 0 : 1, duration: 2.2, ease: "sine.inOut", overwrite: true }); plants.forEach((f, n) => { const to = v ? 0 : wilt(f.p); if (calm) f.w = to; else gsap.to(f, { w: to, duration: v ? 1.5 : 1.9, delay: n * .07, ease: v ? "back.out(1.6)" : "power2.inOut", overwrite: "auto" }); }); redraw(); };
+  field.open = v => { hero.classList.toggle("dry", !v); if (calm) dusk.v = v ? 0 : 1; else gsap.to(dusk, { v: v ? 0 : 1, duration: 2.2, ease: "sine.inOut", overwrite: true }); plants.forEach((f, n) => { const to = v ? 0 : wilt(f.p); if (calm) f.w = to; else gsap.to(f, { w: to, duration: v ? 1.5 : 1.9, delay: n * .07, ease: v ? "back.out(1.6)" : "power2.inOut", overwrite: "auto" }); }); redraw(); };
   field.select = i => {
     flies[0].land = i; const f = plants.find(f => f.i === i); if (!f) { ring.material.opacity = 0; return redraw(); }
     ring.position.set(f.g.position.x, f.g.position.y + .06, f.g.position.z); ring.material.opacity = 1;
@@ -157,7 +157,7 @@ function growField(THREE) {
   box.addEventListener("pointerleave", () => { px = 0; last = over = null; });
   box.addEventListener("click", e => { const f = pick(e); if (f) field.show(f.i); });
 
-  if (calm) { $(".stage").classList.add("grown"); dusk.v = 1; return draw(0); }
+  if (calm) { $(".stage").classList.add("grown"); dusk.v = 1; hero.classList.add("dry"); return draw(0); }
   field.press(1); gsap.from(clouds.map(c => c.scale), { x: .01, y: .01, z: .01, duration: 1.6, stagger: .2, ease: "back.out(1.4)" }); gsap.to(plants, { grow: 1, duration: 1.5, stagger: .08, ease: "back.out(1.25)" });
   gsap.delayedCall(2.9, () => { if (!field.touched) { field.press(0); field.open(0); } });
   ScrollTrigger.create({ trigger: hero, start: "top top", end: "bottom top", onUpdate: s => { gone = s.progress; }, onToggle: s => { on = s.isActive || scrollY < 5; } });

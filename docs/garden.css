@@ -17,7 +17,10 @@ a:hover { text-decoration-color: var(--bloom); }
 .deep :focus-visible { outline-color: var(--sun); }
 button { font: inherit; color: inherit; cursor: pointer; }
 h1, h2, h3, figcaption { font-family: var(--head); text-wrap: balance; }
-h1 { font-weight: 800; font-size: clamp(2.35rem, 5.7vw, 5rem); line-height: 1; letter-spacing: -.035em; margin: 0; max-width: 11em; }
+h1 { font-weight: 800; font-size: clamp(2.35rem, 5.7vw, 5rem); line-height: 1; letter-spacing: -.035em; margin: 0; }
+.name { display: block; font-size: clamp(5rem, min(11vw, 17vh), 9.5rem); line-height: .8; letter-spacing: -.02em; margin: 0 0 .15em -.04em; } .name i { display: inline-block; font-style: normal; transform-origin: 50% 92%; transition: transform 1.9s cubic-bezier(.45, 0, .3, 1), color 1.9s; }
+.dry .name i:nth-child(2) { transform: rotate(4deg); } .dry .name i:nth-child(3) { transform: rotate(10deg); transition-delay: .1s; } .dry .name i:nth-child(4) { transform: translate(.05em, .04em) rotate(24deg); color: #8f3f5a; transition-delay: .2s; }
+.ask { display: block; font-size: clamp(1.65rem, 3.3vw, 2.9rem); line-height: 1.06; letter-spacing: -.025em; }
 h2 { font-weight: 800; font-size: clamp(1.9rem, 4.1vw, 3.35rem); line-height: 1.04; letter-spacing: -.028em; margin: 0 0 1.75rem; }
 h3 { font-weight: 600; font-size: 1.45rem; line-height: 1.18; letter-spacing: -.01em; margin: 0 0 .6rem; }
 p { margin: 0 0 1.1rem; max-width: 66ch; }
@@ -53,7 +56,7 @@ mark { color: inherit; font-weight: 700; background: linear-gradient(var(--sun),
 .vine { position: sticky; top: 0; z-index: 20; background: #fff; }
 .vine-in { display: flex; gap: 1.6rem; overflow-x: auto; scrollbar-width: none; } .vine-in::-webkit-scrollbar { display: none; }
 .vine a { flex: none; text-decoration: none; font-family: var(--head); font-weight: 600; font-size: 1rem; padding: .85rem 0 .8rem; color: var(--soft); }
-.vine a:hover { color: var(--ink); } .vine a[aria-current] { color: #a81f4f; }
+.vine .home { font-weight: 800; color: var(--ink); } .vine a:hover { color: var(--ink); } .vine a[aria-current] { color: #a81f4f; }
 .grow { height: 5px; background: var(--leaf); } .bee { position: absolute; left: 0; top: -11px; width: 30px; height: 22px; } .grow { position: relative; } .grow i { display: block; position: relative; height: 5px; width: 100%; background: var(--rule); transform-origin: 0 50%; transform: scaleX(0); }
 
 /* Sections */
@@ -174,7 +177,7 @@ pre { background: var(--deep); color: #fff; padding: 1.1rem 1.3rem; border-radiu
 }
 @media (max-width: 600px) {
   body { font-size: 1.0625rem; } .wide { display: none !important; } .narrow { display: block !important; }
-  .hero-text { padding-top: 1.5rem; } h1 { font-size: clamp(2.2rem, 10.6vw, 2.75rem); } .stage { min-height: 40rem; } .bar-text { min-height: 6.4em; align-items: flex-start; }
+  .hero-text { padding-top: 1.5rem; } .name { font-size: 5rem; } .ask { max-width: 13em; } .stage { min-height: 40rem; } .bar-text { min-height: 6.4em; align-items: flex-start; }
   .switch button { padding: .5rem .8rem; } .pots { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pot:nth-child(odd) .plank { border-radius: .4rem 0 0 .4rem; } .pot:nth-child(even) .plank { border-radius: 0 .4rem .4rem 0; } .pot svg { height: 12rem; } .game-foot { flex-wrap: wrap; }
   .hb { grid-template-columns: 1fr; } .hb i { height: 1.35rem; } th, td { padding-left: .5rem; } .key { padding: 1.35rem .8rem .8rem; } .actions button { grid-template-columns: 2.7rem 1fr; padding-left: 0; } .actions b { font-size: 1.9rem; }
   .lane { grid-template-columns: 1fr; height: 5.6rem; align-content: end; padding-left: .8rem; } .run { margin-left: 3.4rem; margin-right: 1.2rem; } .run b { left: auto; right: 2.1rem; bottom: 2.6rem; } .snail { width: 3.4rem; height: 2.35rem; } .race::after { left: calc(4.2rem + (100% - 5.4rem) * var(--best)); } .crawl { grid-template-columns: 1fr; } .crawl p { min-height: 4.8em; } .clock { margin-left: -.4rem; margin-right: -.4rem; } .scene text { font-size: 21px; } .weeds svg .strong { font-size: 21px; } .code pre { padding-top: 3.9rem; }
