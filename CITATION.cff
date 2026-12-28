@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+type: software
+title: "Wilt: Which web pages are missing out on clicks?"
+abstract: "A monthly ranking of web pages by the clicks they miss compared with other pages at a similar search position, tested on nine months of pseudonymised search data from the FlyRank ML internship."
+authors:
+  - given-names: Kishia
+    family-names: Gaytano
+date-released: "2026-12-28"
+url: "https://kishiagaytano.github.io/wilt/"
+repository-code: "https://github.com/kishiagaytano/wilt"
+license: MIT
+keywords:
+  - machine learning
+  - click-through rate
+  - search engine optimisation
+  - ranking
